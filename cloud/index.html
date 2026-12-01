@@ -203,7 +203,12 @@
     .file-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-md); transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast); cursor: default; }
     .file-item:hover { transform: translateX(4px); box-shadow: var(--shadow-hover); border-color: var(--border-mica-hover); }
     .file-item:active { transform: translateX(2px) scale(0.99); transition: transform var(--duration-instant) var(--spring-default); }
-    .file-icon { font-size: 28px; flex-shrink: 0; }
+    .file-icon { font-size: 28px; flex-shrink: 0; width: 42px; height: 42px; display: grid; place-items: center; position: relative; border-radius: 10px; overflow: hidden; }
+    .file-icon .file-thumb {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; border-radius: inherit; z-index: 1;
+      background: rgba(128,128,128,0.08);
+    }
     .file-info { flex: 1; min-width: 0; }
     .file-name { font-size: 14px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
@@ -1092,6 +1097,18 @@
       }
     }
 
+    // 列表缩略图：公共空间走存储端缩放（200px），懒加载 + 失败自动退回图标
+    // 私有空间不生成：每张都要单独签名，几十个文件会让首屏堆满签名请求
+    function thumbUrl(path) {
+      if (isPrivateSpace() || !sb) return '';
+      try {
+        const { data } = sb.storage.from(bucketName()).getPublicUrl(path, {
+          transform: { width: 200, height: 200, resize: 'cover', quality: 70 }
+        });
+        return data && data.publicUrl ? data.publicUrl : '';
+      } catch (e) { return ''; }
+    }
+
     async function clearAll() {
       if (!sb) return;
       const msg = isAdmin
@@ -1284,7 +1301,11 @@
           const canDelete = isAdmin || (f.owner && f.owner === currentUser?.id);
           return `
           <div class="file-item mica" ${animate ? `style="animation:slideUp 0.4s var(--win-ease) ${i * 0.04}s both"` : ''}>
-            <div class="file-icon">${getFileIcon(f.type, parseDisplayName(f.name))}</div>
+            <div class="file-icon">${getFileIcon(f.type, parseDisplayName(f.name))}${(() => {
+              if (!f.type || f.type.indexOf('image/') !== 0) return '';
+              const t = thumbUrl(f.name);
+              return t ? `<img class="file-thumb" src="${KJ.escapeHtml(t)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
+            })()}</div>
             <div class="file-info">
               <div class="file-name" title="${displayName}">${displayName}</div>
               <div class="file-meta">${formatSize(f.size)} · ${formatDate(f.updated || f.created)}</div>
