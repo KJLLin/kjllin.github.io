@@ -593,7 +593,13 @@ const ChatView = {
       : '';
     const meta = isInvite
       ? (url ? '点击进入对战' : '邀请已失效')
-      : `${size ? size + ' · ' : ''}${url ? '点击下载' : '链接已失效'}`;
+      : `${size ? size + ' · ' : ''}${url ? '可预览或下载' : '链接已失效'}`;
+    const acts = !url ? '' : (isInvite
+      ? '<span class="fc-dl"><i class="fas fa-chevron-right"></i></span>'
+      : '<span class="fc-acts">' +
+          `<span class="fc-act" role="button" tabindex="0" data-prev="1" title="预览" aria-label="预览 ${U.escape(name)}"><i class="fas fa-eye"></i></span>` +
+          `<span class="fc-act" role="button" tabindex="0" data-dl="1" title="下载" aria-label="下载 ${U.escape(name)}"><i class="fas fa-download"></i></span>` +
+        '</span>');
     return `<${tag} class="msg-file${isInvite ? ' msg-file--invite' : ''}"${hrefAttr}>
       <span class="fc-icon fc-${cls}"><i class="fas ${icon}"></i></span>
       <span class="fc-main">
@@ -601,7 +607,7 @@ const ChatView = {
         <span class="fc-meta">${meta}</span>
         ${note ? `<span class="fc-note">${U.escape(note)}</span>` : ''}
       </span>
-      ${url ? `<span class="fc-dl"><i class="fas ${isInvite ? 'fa-chevron-right' : 'fa-download'}"></i></span>` : ''}
+      ${acts}
     </${tag}>`;
   },
 
@@ -1158,18 +1164,66 @@ function bindEvents() {
     }
   });
 
-  // 文件卡片：用真实文件名下载
-  // 直接点 <a href> 会在新标签打开存储地址，跨域链接的 download 属性不生效，
-  // 浏览器会拿编码后的对象名当文件名（表现为「名字乱码 + 没有后缀」）。
-  $('#msgList')?.addEventListener('click', (e) => {
-    const card = e.target.closest('a.msg-file');
-    if (!card) return;
+  // 文件卡片：整卡点击下载；右侧眼睛图标打开预览（预览不触发下载）
+  function attachmentOf(card) {
     const mid = card.closest('.msg-row')?.dataset.mid;
     const m = S.messages.find((x) => x.id === mid);
-    const a = m && m.attachment;
+    return m && m.attachment ? m.attachment : null;
+  }
+
+  function downloadAttachment(a) {
+    if (!a || !a.url) return;
+    if (KJ.downloadUrl) KJ.downloadUrl(a.url, a.name || '文件');
+    else window.open(a.url, '_blank', 'noopener');
+  }
+
+  // 当前会话里所有可预览的附件排成一条，预览层内可直接 ←→ 翻看
+  function previewAttachment(card) {
+    const mid = card.closest('.msg-row')?.dataset.mid;
+    const files = S.messages.filter((m) => m && m.attachment &&
+      m.attachment.kind !== 'invite' && /^https:\/\//i.test(m.attachment.url || ''));
+    if (!files.length) return;
+    const items = files.map((m) => ({
+      name: m.attachment.name || '文件',
+      type: m.attachment.mime || '',
+      size: m.attachment.size || 0,
+      time: m.created_at,
+      url: m.attachment.url
+    }));
+    let idx = files.findIndex((m) => m.id === mid);
+    if (idx < 0) idx = 0;
+    if (window.KJFiles) window.KJFiles.open({ items, index: idx });
+  }
+
+  $('#msgList')?.addEventListener('click', (e) => {
+    // 先判断是不是卡片内的「预览 / 下载」小按钮
+    const act = e.target.closest('[data-prev],[data-dl]');
+    if (act) {
+      const card = act.closest('a.msg-file');
+      if (!card) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const a = attachmentOf(card);
+      if (!a) return;
+      if (act.hasAttribute('data-prev')) previewAttachment(card);
+      else downloadAttachment(a);
+      return;
+    }
+    const card = e.target.closest('a.msg-file');
+    if (!card) return;
+    const a = attachmentOf(card);
     if (!a || a.kind === 'invite' || !a.url) return;
     e.preventDefault();
-    if (KJ.downloadUrl) KJ.downloadUrl(a.url, a.name || '文件');
+    downloadAttachment(a);
+  });
+
+  // 键盘可达：卡片内动作是带 tabindex 的 span，Enter / 空格触发
+  $('#msgList')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const act = e.target.closest('[data-prev],[data-dl]');
+    if (!act) return;
+    e.preventDefault();
+    act.click();
   });
 
   // 加载更早（事件委托，按钮是动态渲染的）

@@ -379,7 +379,7 @@ input, textarea, button { font-family: inherit; }
 /* ==================== 文件卡片消息 ==================== */
 .msg-file {
   display: flex; align-items: center; gap: 10px;
-  min-width: 210px; max-width: 300px;
+  min-width: 232px; max-width: 322px;
   padding: 10px 12px; border-radius: 14px;
   background: var(--color-bg-glass-solid, #fff);
   border: 1px solid var(--color-border);
@@ -424,6 +424,18 @@ input, textarea, button { font-family: inherit; }
   display: grid; place-items: center; font-size: 11px;
   background: var(--color-bg-input); color: var(--color-text-secondary);
 }
+/* 预览 / 下载两个独立动作（预览不会触发下载） */
+.fc-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.fc-act {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11.5px;
+  background: var(--color-bg-input); color: var(--color-text-secondary);
+  cursor: pointer; user-select: none;
+  transition: background .15s ease, color .15s ease, transform .12s ease;
+}
+.fc-act:hover { background: var(--color-accent); color: #fff; }
+.fc-act:active { transform: scale(.9); }
+.fc-act:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 .char-count {
   position: absolute; right: 16px; bottom: 5px;
