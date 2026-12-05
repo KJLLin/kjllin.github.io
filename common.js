@@ -116,6 +116,7 @@
     } catch (e) {}
     // 退出＝清空本地偏好：换个人用这台机器，不该看到上一个人的主题/字号
     try { detachPrefs(); clearLocalPrefs(); } catch (e) {}
+    try { clearAvatarCache(); } catch (e) {}
   }
 
   // 按「是否保持登录」把 token 分发到 localStorage 或 sessionStorage
@@ -232,6 +233,75 @@
       s.split('/').map(encodeURIComponent).join('/');
   }
 
+  // ====================== 头像本地缓存 ======================
+  // Storage 的头像响应是 cache-control: private, no-cache，浏览器每次刷新都会回源。
+  // 这里把头像落成 dataURL 存在本机，下次渲染直接命中，弱网下也不会先白一下。
+  var AV_CACHE_KEY = 'kj_av_cache_v1';
+  var AV_CACHE_MAX = 16;              // 最多 16 张
+  var AV_CACHE_BYTES = 90 * 1024;     // 单张上限（160px webp 一般 10–30KB）
+  var AV_CACHE_TTL = 30 * 86400000;   // 30 天过期
+  var _avCache = null;
+
+  function avCacheAll() {
+    if (_avCache) return _avCache;
+    var out = {};
+    try {
+      var raw = localStorage.getItem(AV_CACHE_KEY);
+      if (raw) {
+        var o = JSON.parse(raw) || {};
+        var now = Date.now();
+        for (var k in o) {
+          if (o[k] && typeof o[k].d === 'string' && now - (o[k].t || 0) < AV_CACHE_TTL) out[k] = o[k];
+        }
+      }
+    } catch (e) {}
+    _avCache = out;
+    return out;
+  }
+
+  function avCacheGet(url) {
+    var c = avCacheAll();
+    return c[url] ? c[url].d : '';
+  }
+
+  function avCachePut(url, dataUrl) {
+    var c = avCacheAll();
+    c[url] = { d: dataUrl, t: Date.now() };
+    var keys = Object.keys(c);
+    if (keys.length > AV_CACHE_MAX) {
+      keys.sort(function (a, b) { return (c[a].t || 0) - (c[b].t || 0); });  // 旧的先淘汰
+      keys.slice(0, keys.length - AV_CACHE_MAX).forEach(function (k) { delete c[k]; });
+    }
+    try { localStorage.setItem(AV_CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+  }
+
+  /**
+   * 没有缓存时后台取一次并落盘；失败静默，不打扰页面。
+   * 同一张头像在页面里可能同时出现多次（导航、卡片、列表），用 in-flight 标记去重。
+   */
+  var _avInflight = {};
+  function avCacheFetch(url) {
+    if (!url || !global.fetch || avCacheGet(url) || _avInflight[url]) return;
+    _avInflight[url] = true;
+    var done = function () { delete _avInflight[url]; };
+    fetch(url, { mode: 'cors', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.blob() : null; })
+      .then(function (b) {
+        if (!b || !b.size || b.size > AV_CACHE_BYTES) return;
+        var fr = new FileReader();
+        fr.onload = function () { if (typeof fr.result === 'string') avCachePut(url, fr.result); };
+        fr.readAsDataURL(b);
+      })
+      .catch(function () {})
+      .then(done, done);
+  }
+
+  /** 清掉本机头像缓存（退出登录时跟随偏好一起清） */
+  function clearAvatarCache() {
+    _avCache = {};
+    try { localStorage.removeItem(AV_CACHE_KEY); } catch (e) {}
+  }
+
   /**
    * 昵称首字（按码点取，emoji 不会被截断成半个）
    * @param {string} nick
@@ -341,9 +411,11 @@
     var hue = avatarHue((user && user.id) || nick || 'kj');
     var cls = 'kj-av' + (opts.ring ? ' kj-av--ring' : '') + (opts.className ? ' ' + opts.className : '');
     var style = '--av-size:' + size + 'px;--av-fs:' + Math.round(size * 0.42) + 'px;--av-hue:' + hue;
+    var avCached = src ? avCacheGet(src) : '';
+    if (src && !avCached) avCacheFetch(src);
     return '<span class="' + cls + '" style="' + style + '" aria-hidden="true">' +
       '<span class="kj-av__txt">' + escapeHtml(avatarInitial(nick)) + '</span>' +
-      (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
+      (src ? '<img src="' + escapeHtml(avCached || src) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
       '</span>';
   }
 
@@ -360,7 +432,9 @@
     var nick = (user && (user.nick || user.nickname)) || '';
     if (src) {
       el.classList.add('kj-av-host');
-      el.innerHTML = '<img class="kj-av-img" src="' + escapeHtml(src) +
+      var hit = avCacheGet(src);
+      if (!hit) avCacheFetch(src);
+      el.innerHTML = '<img class="kj-av-img" src="' + escapeHtml(hit || src) +
         '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
       if (nick) el.setAttribute('title', nick);
     } else {

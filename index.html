@@ -514,6 +514,19 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       max-width: 100%;
     }
+    /* 资讯卡：一条头条，不再堆数字 */
+    .w-news-head {
+      margin-top: 4px;
+      font-size: 13.5px; line-height: 1.48; font-weight: 500;
+      color: var(--color-text-primary);
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      overflow: hidden; text-overflow: ellipsis;
+      letter-spacing: -0.005em;
+    }
+    .w-news-meta {
+      margin-top: auto; padding-top: 8px;
+      font-size: 11px; color: var(--color-text-tertiary);
+    }
     .w-foot {
       display: flex; align-items: center; gap: 6px;
       font-size: 11px;
@@ -1633,6 +1646,18 @@ html[data-theme="dark"] .catalog-sheet {
   // ---------------- 渲染 ----------------
   function statText(v) { return (v === null || v === undefined) ? '—' : String(v); }
 
+  /** 资讯时间：刚发布用「分钟前」，一天以上给日期 */
+  function newsAgo(iso) {
+    var d = new Date(iso);
+    if (!d || isNaN(d.getTime())) return '';
+    var diff = Date.now() - d.getTime();
+    if (diff < 60000) return '刚刚';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+    if (diff < 172800000) return '昨天';
+    return d.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
+  }
+
   function topHtml(id) {
     if (id === 'clock') return '';
     var w = WIDGETS[id];
@@ -1675,13 +1700,12 @@ html[data-theme="dark"] .catalog-sheet {
     }
     if (id === 'news') {
       var nit = d.news;
-      return '<div class="w-title">资讯</div>' +
-        '<div class="w-num"><span>' + statText(s.newsTotal) + '</span><small>条资讯</small></div>' +
-        (nit && nit.title
-          ? '<div class="w-preview">' +
-            (nit.source_name ? '<span class="w-src">' + esc(nit.source_name) + '</span>' : '') +
-            esc(nit.title) + '</div>'
-          : '');
+      if (!nit || !nit.title) {
+        return '<div class="w-title">IT 之家</div><div class="w-empty">暂无头条</div>';
+      }
+      return '<div class="w-title">IT 之家</div>' +
+        '<div class="w-news-head">' + esc(nit.title) + '</div>' +
+        '<div class="w-news-meta">' + (nit.published_at ? newsAgo(nit.published_at) : '') + '</div>';
     }
     if (id === 'profile') {
       return '<div class="w-title">个人主页</div><div class="w-num"><span>查看</span><small>我的动态</small></div>';
@@ -2060,8 +2084,7 @@ html[data-theme="dark"] .catalog-sheet {
         .eq('active', true)
         .order('created_at', { ascending: false })
         .limit(1),
-      sb.rpc('news_stats'),
-      sb.rpc('news_list', { p_limit: 1 })
+      sb.rpc('news_list', { p_limit: 1, p_source: 'ithome' })
     ];
 
     Promise.allSettled(tasks).then(function(res) {
@@ -2103,16 +2126,10 @@ html[data-theme="dark"] .catalog-sheet {
         }
       } catch (e) {}
 
-      // 资讯
+      // 资讯：只要 IT 之家的最新一条头条
       try {
-        if (res[4] && res[4].status === 'fulfilled' && res[4].value && !res[4].value.error &&
-            res[4].value.data && res[4].value.data.length) {
-          STATE.stats.newsTotal = Number(res[4].value.data[0].total) || 0;
-        }
-      } catch (e) {}
-      try {
-        if (res[5] && res[5].status === 'fulfilled' && res[5].value && !res[5].value.error) {
-          STATE.data.news = (res[5].value.data || [])[0] || null;
+        if (res[4] && res[4].status === 'fulfilled' && res[4].value && !res[4].value.error) {
+          STATE.data.news = (res[4].value.data || [])[0] || null;
         }
       } catch (e) {}
 
