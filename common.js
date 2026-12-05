@@ -302,6 +302,70 @@
     try { localStorage.removeItem(AV_CACHE_KEY); } catch (e) {}
   }
 
+  // ====================== 首字头像（图片化） ======================
+  // 没上传头像的用户，用 canvas 把首字画成渐变图，和真实头像走同一套 <img> 渲染：
+  // 既能在列表里被缓存命中，也避免每帧重绘文字。生成结果按「色相|字」存本机。
+  var AV_INIT_KEY = 'kj_av_init_v1';
+  var AV_INIT_MAX = 32;
+  var _avInit = null;
+
+  function avInitAll() {
+    if (_avInit) return _avInit;
+    try { _avInit = JSON.parse(localStorage.getItem(AV_INIT_KEY) || '{}') || {}; }
+    catch (e) { _avInit = {}; }
+    return _avInit;
+  }
+
+  function avInitSave() {
+    try { localStorage.setItem(AV_INIT_KEY, JSON.stringify(avInitAll())); } catch (e) {}
+  }
+
+  /**
+   * 生成首字头像（webp dataURL），失败返回空串由调用方降级成文字
+   * @param {string} nick
+   * @param {number} hue 0–360
+   * @returns {string}
+   */
+  function avatarInitialImage(nick, hue) {
+    var ch = avatarInitial(nick);
+    var h = Math.round(Number(hue));
+    if (!ch || isNaN(h)) return '';
+    var key = h + '|' + ch;
+    var cache = avInitAll();
+    if (cache[key]) return cache[key];
+
+    var size = 320;
+    var url = '';
+    try {
+      var c = document.createElement('canvas');
+      c.width = c.height = size;
+      var g = c.getContext('2d');
+      if (g) {
+        var grad = g.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, 'hsl(' + h + ', 86%, 62%)');
+        grad.addColorStop(1, 'hsl(' + ((h + 14) % 360) + ', 80%, 50%)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        g.fillStyle = '#ffffff';
+        g.font = '700 ' + Math.round(size * 0.4) + 'px -apple-system, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(ch, size / 2, size / 2 + size * 0.015);
+        url = c.toDataURL('image/webp', 0.92);
+        if (url.indexOf('data:image') !== 0) url = '';
+      }
+    } catch (e) { url = ''; }
+    if (!url) return '';
+
+    cache[key] = url;
+    var keys = Object.keys(cache);
+    if (keys.length > AV_INIT_MAX) {
+      keys.slice(0, keys.length - AV_INIT_MAX).forEach(function (k) { delete cache[k]; });
+    }
+    avInitSave();
+    return url;
+  }
+
   /**
    * 昵称首字（按码点取，emoji 不会被截断成半个）
    * @param {string} nick
@@ -338,7 +402,7 @@
       'user-select:none;-webkit-user-select:none;vertical-align:middle}',
       '.kj-av__txt{display:block}',
       '.kj-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}',
-      '.kj-av--ring{box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 14px rgba(0,0,0,.14)}',
+      '.kj-av--ring{box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 0 3px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.14)}',
       'html[data-theme="dark"] .kj-av--ring{box-shadow:0 0 0 2px rgba(30,30,32,.9),0 4px 14px rgba(0,0,0,.45)}',
       '.kj-av--nav{--av-size:18px;--av-fs:9px;margin-right:6px;vertical-align:-2px}',
       '.kj-av-host{position:relative;overflow:hidden}',
@@ -413,9 +477,11 @@
     var style = '--av-size:' + size + 'px;--av-fs:' + Math.round(size * 0.42) + 'px;--av-hue:' + hue;
     var avCached = src ? avCacheGet(src) : '';
     if (src && !avCached) avCacheFetch(src);
+    var initialImg = (!src) ? avatarInitialImage(nick, hue) : '';
+    var imgSrc = src ? (avCached || src) : initialImg;
     return '<span class="' + cls + '" style="' + style + '" aria-hidden="true">' +
       '<span class="kj-av__txt">' + escapeHtml(avatarInitial(nick)) + '</span>' +
-      (src ? '<img src="' + escapeHtml(avCached || src) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
+      (imgSrc ? '<img src="' + escapeHtml(imgSrc) + '" alt=""' + (src ? ' loading="lazy" decoding="async"' : '') + ' onerror="this.remove()">' : '') +
       '</span>';
   }
 
@@ -439,7 +505,13 @@
       if (nick) el.setAttribute('title', nick);
     } else {
       el.classList.remove('kj-av-host');
-      el.textContent = avatarInitial(nick);
+      var seed = (user && user.id) || nick || 'kj';
+      var iniImg = avatarInitialImage(nick, avatarHue(seed));
+      if (iniImg) {
+        el.innerHTML = '<img class="kj-av-img" src="' + escapeHtml(iniImg) + '" alt="">';
+      } else {
+        el.textContent = avatarInitial(nick);
+      }
       el.removeAttribute('title');
     }
   }
