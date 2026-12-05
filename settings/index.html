@@ -35,12 +35,16 @@
     }
     .summary-cover{
       height:88px;
-      background:linear-gradient(135deg,#0a84ff 0%,#5e5ce6 48%,#bf5af2 100%);
+      background:linear-gradient(180deg,#eef2f9 0%,#dde3ee 100%);
+      border-bottom: 1px solid rgba(0,0,0,.045);
       position:relative;overflow:hidden;
+    }
+    [data-theme="dark"] .summary-cover{
+      background:linear-gradient(180deg,#2c2c2e 0%,#1c1c1e 100%);
     }
     .summary-cover::after{
       content:'';position:absolute;inset:0;
-      background:radial-gradient(70% 130% at 18% 0%,rgba(255,255,255,.35),transparent 62%);
+      background:radial-gradient(70% 130% at 18% 0%,rgba(255,255,255,.55),transparent 64%);
     }
     .summary-body{
       display:flex;align-items:center;gap:16px;flex-wrap:wrap;
@@ -57,8 +61,9 @@
     .user-info{flex:1;min-width:0}
     .user-info .name{font-size:18px;font-weight:600;color:var(--color-text-primary);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .user-info .email{font-size:13px;color:var(--color-text-tertiary);font-family:var(--font-mono);margin-top:2px;overflow:hidden;text-overflow:ellipsis}
-    .user-info .status{font-size:12px;color:rgba(255,255,255,.94);margin-top:4px;display:flex;align-items:center;gap:4px;text-shadow:0 1px 2px rgba(0,0,0,.18)}
-    .user-info .status .dot{width:6px;height:6px;border-radius:50%;background:#34d15c;box-shadow:0 0 0 3px rgba(52,209,92,.22)}
+    .user-info .status{font-size:12px;color:var(--color-text-secondary);margin-top:5px;display:flex;align-items:center;gap:6px}
+    .user-info .status .dot{width:6px;height:6px;border-radius:50%;background:#2ea043;box-shadow:0 0 0 3px rgba(46,160,67,.14)}
+    [data-theme="dark"] .user-info .status .dot{background:#3fb950;box-shadow:0 0 0 3px rgba(63,185,80,.18)}
     .admin-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:var(--radius-full);background:var(--color-accent-glow);color:var(--color-accent);font-size:12px;font-weight:600;letter-spacing:0.5px}
     .summary-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
     .mini-btn{

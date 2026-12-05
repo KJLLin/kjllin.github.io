@@ -138,23 +138,19 @@
       animation: fadeUp 0.55s var(--spring-default, cubic-bezier(.22,.03,.06,1)) backwards;
       will-change: transform, opacity;
     }
-    /* 页头图标给一块渐变底，和首页小组件的图标是同一套语言；
-       之前是一个 64px 的裸图标，浅色下发黑、深色下发白，都比较单薄。 */
+    /* 页头：单色线性图标 + 纯色标题。
+       渐变方块 + 渐变文字是最容易出「模板味」的两处，收掉之后整页的注意力回到内容上。 */
     .header-icon {
-      width: 72px; height: 72px;
-      margin: 0 auto 18px;
-      display: grid; place-items: center;
-      border-radius: 22px;
-      font-size: 30px;
-      color: #fff;
-      background: linear-gradient(135deg, #bf5af2, #5e5ce6);
-      box-shadow: 0 12px 28px rgba(94, 92, 230, .26), inset 0 1px 0 rgba(255,255,255,.25);
+      display: block;
+      margin: 0 auto 14px;
+      font-size: 38px;
+      color: var(--color-accent);
     }
     .header-title {
       font-size: 32px; font-weight: 700;
-      background: linear-gradient(90deg, var(--text-primary), var(--accent));
-      -webkit-background-clip: text; background-clip: text;
-      color: transparent; display: inline-block; margin-bottom: 8px;
+      color: var(--text-primary);
+      letter-spacing: var(--tracking-tight, -0.022em);
+      display: inline-block; margin-bottom: 8px;
     }
     .header-desc { font-size: 15px; color: var(--text-secondary); }
 
@@ -369,7 +365,7 @@
     @media (max-width: 768px) {
       .container { padding: 72px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
       .card-grid { grid-template-columns: 1fr; gap: 16px; }
-      .header-icon { font-size: 52px; }
+      .header-icon { font-size: 32px; }
       .header-title { font-size: 26px; }
       .game-card { padding: 24px 20px; }
       .bg-mica-glow-1, .bg-mica-glow-2 {
