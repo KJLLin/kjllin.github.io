@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vzqspcuxnwpakofwumat.supabase.co https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://vzqspcuxnwpakofwumat.supabase.co https://*.supabase.co wss://*.supabase.co; media-src 'self'; base-uri 'self'; form-action 'self' https://vzqspcuxnwpakofwumat.supabase.co; object-src 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <meta name="description" content="KJLLin 资讯 — 聚合 IT 之家最新科技新闻，服务器定时同步">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>资讯 · KJLLin</title>
@@ -304,12 +305,22 @@
       return '<span class="nc-src"><i class="fas fa-bolt"></i> ' + esc(it.source_name || '资讯') + '</span>';
     }
 
+    // RSS 摘要常常就是标题原样重复，直接省掉，避免卡片里同一句话出现两次
+    function summaryOf(it) {
+      var t = String(it.title || '').trim();
+      var v = String(it.summary || '').trim();
+      if (!v) return '';
+      if (v === t) return '';
+      if (t && v.indexOf(t) === 0 && v.length - t.length < 12) return '';
+      return v;
+    }
+
     function heroHtml(it) {
       return '<a class="hero-card" href="' + esc(safeLink(it.link)) + '" target="_blank" rel="noopener noreferrer">' +
         (it.cover_url ? '<div class="hero-cover">' + imgTag(it.cover_url, it.title) + '</div>' : '') +
         '<div class="hero-body">' +
           '<div class="hero-title">' + esc(it.title) + '</div>' +
-          (it.summary ? '<div class="hero-summary">' + esc(it.summary) + '</div>' : '') +
+          (summaryOf(it) ? '<div class="hero-summary">' + esc(summaryOf(it)) + '</div>' : '') +
           '<div class="nc-meta">' + srcBadge(it) +
             (it.importance >= 5 ? '<span class="nc-hot"><i class="fas fa-star"></i> 精选</span>' : '') +
             '<span>' + esc(timeAgo(it.published_at)) + '</span>' +
@@ -322,7 +333,7 @@
       return '<a class="news-card" href="' + esc(safeLink(it.link)) + '" target="_blank" rel="noopener noreferrer">' +
         '<div class="nc-main">' +
           '<div class="nc-title">' + esc(it.title) + '</div>' +
-          (it.summary ? '<div class="nc-summary">' + esc(it.summary) + '</div>' : '') +
+          (summaryOf(it) ? '<div class="nc-summary">' + esc(summaryOf(it)) + '</div>' : '') +
           '<div class="nc-meta">' +
             srcBadge(it) +
             (it.importance >= 5 ? '<span class="nc-hot"><i class="fas fa-star"></i> 精选</span>' : '') +

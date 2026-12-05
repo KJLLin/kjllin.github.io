@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.hcaptcha.com https://hcaptcha.com https://newassets.hcaptcha.com https://vzqspcuxnwpakofwumat.supabase.co https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://vzqspcuxnwpakofwumat.supabase.co https://*.supabase.co wss://*.supabase.co https://hcaptcha.com https://newassets.hcaptcha.com; frame-src 'self' https://hcaptcha.com https://newassets.hcaptcha.com https://*.hcaptcha.com https://*.hcaptcha.com; media-src 'self'; base-uri 'self'; form-action 'self' https://vzqspcuxnwpakofwumat.supabase.co; object-src 'none'; ">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <meta name="description" content="KJLLin · 个人主页 | 站内信 | 游戏中心 | 资源云盘">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KJLLin">
@@ -419,7 +420,7 @@
       border-color: var(--color-border-strong, var(--color-border));
     }
     .widget:hover::after { opacity: 1; }
-    .widget:active { transform: translateY(-1px) scale(.998); }
+    .widget:active { transform: translateY(0) scale(.985); transition: transform 120ms var(--ease-out-strong); }
 
     .widget--chat { grid-column: span 2; grid-row: span 2; justify-content: flex-start; }
     /* 大卡留白多，内容垂直居中比贴顶舒服；右下角补一团同色光，避免空荡 */
