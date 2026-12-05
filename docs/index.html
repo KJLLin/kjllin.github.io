@@ -709,6 +709,9 @@ var sidebarStructure = [
   [ '云盘', [
     ['cloud', '资源云盘', 'cloud-upload-alt']
   ]],
+  [ '开发与运维', [
+    ['backend', '后端函数', 'code']
+  ]],
   [ '账号与安全', [
     ['account', '账号安全', 'shield-halved'],
     ['settings', '设置中心', 'gear'],
@@ -1350,6 +1353,39 @@ var docs = {
       + '<p>先确认两台设备登录的是同一个账号，并且「编辑」按钮左侧显示过「已同步到云端」。若之前处于离线或网络异常状态，页面会提示「仅保存在本机」，此时再拖动任意一个组件即可重新上传。多设备同时修改时以最后一次为准。</p>'
       + '<h3>遇到 Bug 如何反馈？</h3>'
       + '<p>可以在 <a href="/discuss/">文章广场</a> 写文章反馈，或通过站内信 / 邮箱 <a href="mailto:LinLyndon153@163.com">LinLyndon153@163.com</a> 联系管理员。</p>'
+  },
+  'backend': {
+    title: '后端函数',
+    category: '开发与运维',
+    meta: 'Supabase Edge Functions 清单：谁在跑、做什么、怎么校验',
+    toc: [['函数清单', 'list'], ['鉴权与跨域', 'auth'], ['首字头像', 'avatar']],
+    content: '<p>站点的服务端逻辑分两层：<strong>数据库函数</strong>（Postgres，负责数据与权限）和 <strong>Edge Functions</strong>（Deno，负责需要外部服务的逻辑）。这里只列后者，源码在仓库 <code>supabase/functions/</code>，每个目录一个函数。</p>'
+      + '<h2 id="list">函数清单<a href="#list" class="anchor-icon">#</a></h2>'
+      + '<table><thead><tr><th>函数</th><th>做什么</th><th>谁在调用</th></tr></thead><tbody>'
+      + '<tr><td><code>auth-gate</code></td><td>登录 / 注册网关：先校验 hCaptcha 和参数，再创建或验证账号</td><td>登录页</td></tr>'
+      + '<tr><td><code>verify-captcha</code></td><td>单独校验一个 hCaptcha token</td><td>登录页、大文件上传</td></tr>'
+      + '<tr><td><code>upload-ticket</code></td><td>签发大文件上传票据，把验证结果绑到一次性凭证上</td><td>云盘上传</td></tr>'
+      + '<tr><td><code>initial-avatar</code></td><td>给没有头像的账号生成首字头像，存进 Storage 并写回资料</td><td>登录后自动</td></tr>'
+      + '<tr><td><code>admin-phone</code></td><td>管理员维护手机号账号：注册、绑定、改邮箱、改密码</td><td>管理后台</td></tr>'
+      + '<tr><td><code>client-ip</code></td><td>返回调用方的真实 IP，用于登录设备记录</td><td>登录成功后</td></tr>'
+      + '<tr><td><code>room-cleaner</code></td><td>清理过期的联机对战房间</td><td>定时任务</td></tr>'
+      + '<tr><td><code>probe-fn</code></td><td>健康检查，返回固定 JSON</td><td>监控</td></tr>'
+      + '<tr><td><code>cpoauth-gate</code></td><td>早期 CPOAuth 登录网关，已由 Supabase 内置 OIDC 取代</td><td>无（保留源码）</td></tr>'
+      + '</tbody></table>'
+      + '<h2 id="auth">鉴权与跨域<a href="#auth" class="anchor-icon">#</a></h2>'
+      + '<ul>'
+      + '<li>除健康检查外都开启 <code>verify_jwt</code>，没有有效登录凭证直接 401</li>'
+      + '<li>需要管理权限的函数（如 <code>admin-phone</code>）在函数内部再查一次 <code>users.is_admin</code>，不依赖前端隐藏按钮</li>'
+      + '<li>跨域只放行 <code>kjllin.dpdns.org</code> 与 <code>kjllin.github.io</code> 两个来源，不再使用通配符</li>'
+      + '<li>service role 密钥只存在于函数环境变量里，源码中不出现</li>'
+      + '</ul>'
+      + '<h2 id="avatar">首字头像<a href="#avatar" class="anchor-icon">#</a></h2>'
+      + '<p>没有上传头像的账号，登录后由 <code>initial-avatar</code> 生成一张 <strong>SVG</strong>（渐变底 + 昵称首字），上传到 <code>avatars/{用户ID}/a-initial.svg</code>，再把路径写回 <code>users.avatar_url</code>。</p>'
+      + '<ul>'
+      + '<li>幂等：已有头像直接返回 <code>skipped</code>，不会覆盖用户自己上传的图</li>'
+      + '<li>只写自己的目录：数据库触发器会校验路径第一段必须是本人 ID</li>'
+      + '<li>同一账号一个会话只尝试一次；函数不可用时回落到浏览器现场绘制，不会出现空圆圈</li>'
+      + '</ul>',
   },
   'update-log': {
     title: '更新日志',
