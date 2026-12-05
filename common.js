@@ -455,9 +455,417 @@
     return _avatarEnsuring[uid];
   }
 
+  // ====================== 主页封面 ======================
+  /**
+   * 封面色只存一个 #rrggbb，上浅下深两档、点阵深浅都从它推出来 ——
+   * 比存一整张渐变图省事，切主题也不会留下半张旧图。
+   *
+   * 存之前先把饱和度、亮度收一收：荧光绿、纯白、纯黑这类颜色会把主页顶部
+   * 变成一块告示牌，收完仍保留原来的色相，看起来还是用户挑的那个颜色。
+   */
+  var COVER_MAX_S = 0.58;
+  var COVER_MIN_L = 0.17;
+  var COVER_MAX_L = 0.93;
+
+  var COVER_PRESETS = [
+    { hex: '#d5e1f2', name: '晨雾蓝' },
+    { hex: '#e2dcf4', name: '藕荷' },
+    { hex: '#d6e9e2', name: '松绿' },
+    { hex: '#f0e3d3', name: '暖沙' },
+    { hex: '#f2dadd', name: '胭脂' },
+    { hex: '#e1e5ea', name: '云灰' },
+    { hex: '#2b4a6f', name: '深海' },
+    { hex: '#3a4a86', name: '靛青' },
+    { hex: '#2f4a3f', name: '墨绿' },
+    { hex: '#6b463c', name: '赭石' },
+    { hex: '#4b3f5e', name: '紫檀' },
+    { hex: '#2f3033', name: '石墨' }
+  ];
+
+  function hexToRgb(hex) {
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex == null ? '' : hex).trim());
+    if (!m) return null;
+    var s = m[1];
+    if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+    return {
+      r: parseInt(s.slice(0, 2), 16),
+      g: parseInt(s.slice(2, 4), 16),
+      b: parseInt(s.slice(4, 6), 16)
+    };
+  }
+
+  function rgbToHex(c) {
+    function part(v) {
+      var h = Math.round(Math.max(0, Math.min(255, v))).toString(16);
+      return h.length < 2 ? '0' + h : h;
+    }
+    return '#' + part(c.r) + part(c.g) + part(c.b);
+  }
+
+  function rgbToHsl(c) {
+    var r = c.r / 255, g = c.g / 255, b = c.b / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: h, s: s, l: l };
+  }
+
+  function hslToRgb(o) {
+    var h = (((o.h % 360) + 360) % 360) / 360, s = o.s, l = o.l;
+    if (s === 0) { var v = Math.round(l * 255); return { r: v, g: v, b: v }; }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    function hue(t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    return {
+      r: Math.round(hue(h + 1 / 3) * 255),
+      g: Math.round(hue(h) * 255),
+      b: Math.round(hue(h - 1 / 3) * 255)
+    };
+  }
+
+  function coverMix(hex, target, amount) {
+    var c = hexToRgb(hex), t = hexToRgb(target);
+    if (!c || !t) return hex;
+    return rgbToHex({
+      r: c.r + (t.r - c.r) * amount,
+      g: c.g + (t.g - c.g) * amount,
+      b: c.b + (t.b - c.b) * amount
+    });
+  }
+
+  /**
+   * 把任意色值收进「能当封面」的范围：保留色相，压低饱和度与极端亮度。
+   * @returns {string} 小写 #rrggbb；非法输入返回空串
+   */
+  function normalizeCover(hex) {
+    var rgb = hexToRgb(hex);
+    if (!rgb) return '';
+    var hsl = rgbToHsl(rgb);
+    var s = Math.min(hsl.s, COVER_MAX_S);
+    var l = Math.min(COVER_MAX_L, Math.max(COVER_MIN_L, hsl.l));
+    return rgbToHex(hslToRgb({ h: hsl.h, s: s, l: l }));
+  }
+
+  /**
+   * 由封面色推出一组绘制参数（渐变两端、点阵颜色）
+   * @returns {{hex:string,from:string,to:string,dot:string,dark:boolean}|null}
+   */
+  function coverPaint(hex) {
+    var base = normalizeCover(hex);
+    if (!base) return null;
+    var rgb = hexToRgb(base);
+    var lum = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+    var dark = lum < 0.46;
+    return {
+      hex: base,
+      from: coverMix(base, '#ffffff', dark ? 0.12 : 0.16),
+      to: coverMix(base, '#000000', dark ? 0.10 : 0.05),
+      dot: dark ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.10)',
+      dark: dark
+    };
+  }
+
+  /**
+   * 把封面色画到元素上（元素需要有 --cv-a / --cv-b 的样式）
+   * @param {Element} el
+   * @param {string} hex 空值 = 恢复默认
+   * @returns {string} 实际生效的色值
+   */
+  function paintCover(el, hex) {
+    if (!el) return '';
+    var p = coverPaint(hex);
+    if (!p) {
+      ['--cv-a', '--cv-b', '--cv-a-d', '--cv-b-d', '--cv-dot'].forEach(function (k) {
+        el.style.removeProperty(k);
+      });
+      return '';
+    }
+    el.style.setProperty('--cv-a', p.from);
+    el.style.setProperty('--cv-b', p.to);
+    el.style.setProperty('--cv-a-d', p.from);
+    el.style.setProperty('--cv-b-d', p.to);
+    el.style.setProperty('--cv-dot', p.dot);
+    return p.hex;
+  }
+
+  /** 封面配色面板样式（只注入一次） */
+  function injectCoverStyle() {
+    if (document.getElementById('kj-cover-style')) return;
+    var st = document.createElement('style');
+    st.id = 'kj-cover-style';
+    st.textContent = [
+      '.kj-cv-overlay{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;',
+      'background:rgba(0,0,0,.34);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+      'opacity:0;transition:opacity .18s ease}',
+      '.kj-cv-overlay.is-in{opacity:1}',
+      '.kj-cv-sheet{width:min(394px,100%);padding:18px 18px 16px;border-radius:22px;',
+      'background:var(--color-bg-glass-solid,rgba(255,255,255,.94));',
+      '-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);',
+      'border:1px solid var(--color-border,rgba(0,0,0,.08));',
+      'box-shadow:0 24px 64px rgba(0,0,0,.26),0 2px 8px rgba(0,0,0,.08);',
+      'transform:translateY(12px) scale(.98);opacity:0;',
+      'transition:transform .32s var(--ease-out-strong,cubic-bezier(.23,1,.32,1)),opacity .2s ease}',
+      '.kj-cv-overlay.is-in .kj-cv-sheet{transform:none;opacity:1}',
+      '.kj-cv-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}',
+      '.kj-cv-head h3{flex:1;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--color-text-primary)}',
+      '.kj-cv-x{position:relative;width:30px;height:30px;border:none;border-radius:50%;background:rgba(120,120,128,.14);',
+      'color:var(--color-text-secondary);cursor:pointer;display:grid;place-items:center;font-size:13px;',
+      'transition:background .18s ease,transform .18s var(--ease-out-strong,ease)}',
+      '.kj-cv-x:hover{background:rgba(120,120,128,.24)}',
+      '.kj-cv-x:active{transform:scale(.9)}',
+      '.kj-cv-preview{position:relative;height:98px;border-radius:16px;overflow:hidden;',
+      'background:linear-gradient(180deg,var(--cv-a,#eef2f9) 0%,var(--cv-b,#dde3ee) 100%);',
+      'box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}',
+      'html[data-theme="dark"] .kj-cv-preview{background:linear-gradient(180deg,var(--cv-a-d,#2c2c2e) 0%,var(--cv-b-d,#1c1c1e) 100%)}',
+      '.kj-cv-preview::before{content:"";position:absolute;inset:0;',
+      'background:radial-gradient(60% 120% at 15% 0%,rgba(255,255,255,.16),transparent 62%)}',
+      '.kj-cv-preview::after{content:"";position:absolute;inset:0;',
+      'background-image:radial-gradient(var(--cv-dot,rgba(0,0,0,.10)) 1px,transparent 1px);background-size:15px 15px;opacity:.55;',
+      '-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);',
+      'mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent)}',
+      '.kj-cv-av{position:absolute;left:14px;bottom:12px;width:40px;height:40px;border-radius:50%;',
+      'display:grid;place-items:center;font-size:17px;font-weight:700;color:#fff;z-index:1;',
+      'background:linear-gradient(135deg,hsl(var(--kj-cv-hue,212) 86% 62%),hsl(calc(var(--kj-cv-hue,212) + 14) 80% 50%));',
+      'box-shadow:0 4px 12px rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.9)}',
+      '.kj-cv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 2px 14px}',
+      '.kj-cv-dot{position:relative;width:100%;aspect-ratio:1/1;padding:0;border:none;border-radius:50%;cursor:pointer;',
+      'box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);',
+      'transition:transform .2s var(--ease-out-strong,cubic-bezier(.23,1,.32,1))}',
+      '.kj-cv-dot:hover{transform:scale(1.07)}',
+      '.kj-cv-dot:active{transform:scale(.93)}',
+      '.kj-cv-dot.is-on::after{content:"";position:absolute;inset:-4px;border-radius:50%;',
+      'border:2px solid var(--color-accent,#0a84ff)}',
+      '.kj-cv-custom{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;',
+      'background:var(--color-bg-input,rgba(120,120,128,.10));border:1px solid var(--color-border,rgba(0,0,0,.06))}',
+      '.kj-cv-wheel{position:relative;flex:0 0 auto;width:28px;height:28px;border-radius:50%;cursor:pointer;',
+      'background:conic-gradient(from 210deg,#ff5f57,#ffbd2e,#28c840,#26c6da,#5b8def,#af52de,#ff5f57);',
+      'box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}',
+      '.kj-cv-wheel input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);',
+      'opacity:0;border:none;padding:0;cursor:pointer}',
+      '.kj-cv-hex{flex:1;min-width:0;border:none;background:transparent;outline:none;',
+      'font-family:var(--font-mono,monospace);font-size:14px;letter-spacing:.05em;',
+      'color:var(--color-text-primary);text-transform:uppercase}',
+      '.kj-cv-hint{font-size:11px;color:var(--color-text-tertiary);letter-spacing:.04em}',
+      '.kj-cv-foot{display:flex;align-items:center;gap:8px;margin-top:16px}',
+      '.kj-cv-reset{margin-right:auto;border:none;background:transparent;padding:8px 4px;border-radius:8px;',
+      'font-family:inherit;font-size:13px;color:var(--color-text-secondary);cursor:pointer}',
+      '.kj-cv-reset:hover{color:var(--color-text-primary)}',
+      '.kj-cv-btn{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--color-border,rgba(0,0,0,.1));',
+      'background:rgba(120,120,128,.12);color:var(--color-text-primary);font-family:inherit;',
+      'font-size:13px;font-weight:500;cursor:pointer;transition:background .18s,transform .18s var(--ease-out-strong,ease)}',
+      '.kj-cv-btn:active{transform:scale(.96)}',
+      '.kj-cv-btn.primary{border-color:transparent;background:var(--color-accent,#0a84ff);color:#fff;font-weight:600}',
+      '.kj-cv-btn:disabled{opacity:.55;cursor:default}',
+      '@media (pointer:coarse){',
+      '.kj-cv-btn{min-height:44px;padding:0 18px}',
+      '.kj-cv-reset{min-height:44px}',
+      '.kj-cv-x{width:32px;height:32px}',
+      '.kj-cv-x::before{content:"";position:absolute;inset:-6px;border-radius:50%}',
+      '}',
+      '@media (max-width:520px){',
+      '.kj-cv-overlay{place-items:end center;padding:0}',
+      '.kj-cv-sheet{width:100%;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));',
+      'transform:translateY(26px)}',
+      '}',
+      '@media (prefers-reduced-motion:reduce){',
+      '.kj-cv-overlay,.kj-cv-sheet,.kj-cv-dot,.kj-cv-btn{transition:none}',
+      '.kj-cv-sheet{transform:none;opacity:1}',
+      '}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  var _coverPicker = null;
+
+  /**
+   * 打开「封面颜色」面板
+   * @param {object} opts
+   * @param {object} opts.sb       Supabase 客户端
+   * @param {string} opts.userId   当前用户 id
+   * @param {string} [opts.value]  当前封面色
+   * @param {string} [opts.nick]   预览里那个小头像用的昵称
+   * @param {function} [opts.onSaved] 保存成功回调，参数为色值（空串 = 默认）
+   * @returns {Element|null}
+   */
+  function openCoverPicker(opts) {
+    opts = opts || {};
+    if (_coverPicker || !opts.sb || !opts.userId) return _coverPicker;
+    injectCoverStyle();
+
+    var value = normalizeCover(opts.value) || '';
+    var saving = false;
+    var prevOverflow = '';
+
+    var root = document.createElement('div');
+    root.className = 'kj-cv-overlay';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', '封面颜色');
+    root.innerHTML =
+      '<div class="kj-cv-sheet">' +
+        '<div class="kj-cv-head">' +
+          '<h3>封面颜色</h3>' +
+          '<button type="button" class="kj-cv-x" data-act="close" aria-label="关闭"><i class="fas fa-xmark"></i></button>' +
+        '</div>' +
+        '<div class="kj-cv-preview" data-preview style="--kj-cv-hue:' + avatarHue(opts.userId) + '">' +
+          '<span class="kj-cv-av">' + escapeHtml(avatarInitial(opts.nick || '')) + '</span>' +
+        '</div>' +
+        '<div class="kj-cv-grid" data-grid></div>' +
+        '<div class="kj-cv-custom">' +
+          '<label class="kj-cv-wheel" title="打开取色器">' +
+            '<input type="color" data-color value="#d5e1f2" aria-label="自定义颜色">' +
+          '</label>' +
+          '<input type="text" class="kj-cv-hex" data-hex maxlength="7" spellcheck="false" autocomplete="off" aria-label="色值" placeholder="默认">' +
+          '<span class="kj-cv-hint">HEX</span>' +
+        '</div>' +
+        '<div class="kj-cv-foot">' +
+          '<button type="button" class="kj-cv-reset" data-act="reset">使用默认</button>' +
+          '<button type="button" class="kj-cv-btn" data-act="close">取消</button>' +
+          '<button type="button" class="kj-cv-btn primary" data-act="save">保存</button>' +
+        '</div>' +
+      '</div>';
+
+    var grid = root.querySelector('[data-grid]');
+    var previewEl = root.querySelector('[data-preview]');
+    var hexInput = root.querySelector('[data-hex]');
+    var colorInput = root.querySelector('[data-color]');
+    var saveBtn = root.querySelector('[data-act="save"]');
+
+    COVER_PRESETS.forEach(function (p) {
+      var norm = normalizeCover(p.hex) || p.hex;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kj-cv-dot';
+      b.style.background = p.hex;
+      b.title = p.name;
+      b.setAttribute('aria-label', p.name);
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('data-hex', norm);
+      b.addEventListener('click', function () { apply(norm); });
+      grid.appendChild(b);
+    });
+
+    function syncDots() {
+      var dots = grid.querySelectorAll('.kj-cv-dot');
+      for (var i = 0; i < dots.length; i++) {
+        var on = !!value && dots[i].getAttribute('data-hex') === value;
+        dots[i].classList.toggle('is-on', on);
+        dots[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+
+    function paintPreview() {
+      paintCover(previewEl, value);
+      previewEl.style.setProperty('--kj-cv-hue', avatarHue(opts.userId));
+    }
+
+    function apply(hex) {
+      value = normalizeCover(hex) || '';
+      colorInput.value = value || '#d5e1f2';
+      hexInput.value = value ? value.toUpperCase() : '';
+      syncDots();
+      paintPreview();
+    }
+
+    // 手输色值：合法才跟手，不打断输入框里的光标
+    hexInput.addEventListener('input', function () {
+      var v = hexInput.value.trim();
+      if (!/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) return;
+      var norm = normalizeCover(v);
+      if (!norm) return;
+      value = norm;
+      colorInput.value = norm;
+      syncDots();
+      paintPreview();
+    });
+    hexInput.addEventListener('blur', function () {
+      hexInput.value = value ? value.toUpperCase() : '';
+    });
+    hexInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); hexInput.blur(); }
+    });
+    colorInput.addEventListener('input', function () { apply(colorInput.value); });
+
+    function save() {
+      if (saving) return;
+      saving = true;
+      saveBtn.disabled = true;
+      saveBtn.textContent = '保存中';
+      var next = value || null;
+      opts.sb.from('users').update({ cover_color: next }).eq('id', opts.userId).then(function (r) {
+        saving = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存';
+        if (r && r.error) {
+          toast('保存失败：' + (r.error.message || '请稍后重试'));
+          return;
+        }
+        // 先让页面上的封面变过来，再关面板
+        if (opts.onSaved) { try { opts.onSaved(value); } catch (e) {} }
+        toast(value ? '封面颜色已更新' : '已恢复默认封面');
+        close();
+      }, function () {
+        saving = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存';
+        toast('保存失败，请检查网络');
+      });
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+    }
+
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      if (root.parentNode) root.parentNode.removeChild(root);
+      _coverPicker = null;
+      try { document.body.style.overflow = prevOverflow; } catch (e) {}
+    }
+
+    root.addEventListener('click', function (e) {
+      var act = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (act && root.contains(act)) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') close();
+        else if (a === 'reset') apply('');
+        else if (a === 'save') save();
+        return;
+      }
+      if (e.target === root) close();
+    });
+
+    document.body.appendChild(root);
+    prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    apply(value);
+    _coverPicker = root;
+    requestAnimationFrame(function () { root.classList.add('is-in'); });
+    setTimeout(function () {
+      var x = root.querySelector('[data-act="close"]');
+      if (x) { try { x.focus({ preventScroll: true }); } catch (e) { x.focus(); } }
+    }, 60);
+    return root;
+  }
+
   // ====================== 公开资料（服务端白名单） ======================
   /**
-   * 批量取公开资料，返回 { id: {id, nick, avatar_url, is_admin, created_at} }
+   * 批量取公开资料，返回 { id: {id, nick, avatar_url, is_admin, created_at, cover_color} }
    *
    * 走 get_profiles RPC：只能按已知 id 查，无法枚举；
    * 自动按 50 个分块（服务端上限 60），并做 60 秒内存缓存，减少重复请求。
@@ -2775,6 +3183,11 @@
     injectAvatarStyle: injectAvatarStyle,
     toast: toast,
     ensureInitialAvatar: ensureInitialAvatar,
+    coverPresets: COVER_PRESETS,
+    normalizeCover: normalizeCover,
+    coverPaint: coverPaint,
+    paintCover: paintCover,
+    openCoverPicker: openCoverPicker,
     gameRun: {
       begin: beginGameRun,
       submit: submitGameScore,

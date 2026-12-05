@@ -51,8 +51,31 @@
     .form-feedback.error{color:var(--color-danger)}
     .form-feedback.ok{color:var(--color-success)}
 
-    .info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-border);font-size:14px}
-    .info-row:last-child{border-bottom:none}
+    /* 主页封面 */
+    .cover-row{display:flex;align-items:center;gap:14px}
+    .cover-thumb{position:relative;width:96px;height:56px;border-radius:12px;flex:0 0 auto;overflow:hidden;
+      background:linear-gradient(180deg,var(--cv-a,#eef2f9) 0%,var(--cv-b,#dde3ee) 100%);
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:background .3s var(--ease-out-strong)}
+    [data-theme="dark"] .cover-thumb{background:linear-gradient(180deg,var(--cv-a-d,#2c2c2e) 0%,var(--cv-b-d,#1c1c1e) 100%)}
+    .cover-thumb::after{content:'';position:absolute;inset:0;opacity:.4;pointer-events:none;
+      background-image:radial-gradient(var(--cv-dot,rgba(0,0,0,.10)) 1px,transparent 1px);background-size:11px 11px;
+      -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent)}
+    .cover-thumb-av{position:absolute;left:8px;bottom:7px;z-index:1;width:22px;height:22px;border-radius:50%;
+      overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;
+      background:linear-gradient(135deg,#5b8def,#3a6fd8);border:1.5px solid rgba(255,255,255,.9)}
+    .cover-thumb-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+    .cover-text{flex:1;min-width:0}
+    .cover-text .t{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+    .cover-val{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--color-text-tertiary);margin-left:4px}
+    .cover-text .d{font-size:12px;color:var(--color-text-tertiary);margin-top:3px;line-height:1.5}
+    .cover-btn{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--color-border);
+      background:transparent;color:var(--color-text-primary);font-family:inherit;font-size:13px;font-weight:500;
+      cursor:pointer;transition:background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast),transform var(--duration-instant) var(--spring-default)}
+    .cover-btn:hover{border-color:var(--color-accent);color:var(--color-accent)}
+    .cover-btn:active{transform:scale(.96)}
+    @media(max-width:520px){.cover-thumb{width:76px;height:46px}.cover-row{gap:12px}}
+
+    .info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-border);font-size:14px}    .info-row:last-child{border-bottom:none}
     .info-row .label{color:var(--color-text-secondary)}
     .info-row .value{font-family:var(--font-mono);font-size:13px;color:var(--color-text-primary)}
 
@@ -124,6 +147,18 @@
       </div>
 
       <div class="card-glass-form">
+        <h2><i class="fas fa-palette"></i> 主页封面</h2>
+        <div class="cover-row">
+          <div class="cover-thumb" id="coverThumb"><span class="cover-thumb-av" id="coverThumbAv">U</span></div>
+          <div class="cover-text">
+            <div class="t">封面色 <span class="cover-val" id="coverVal">默认</span></div>
+            <div class="d">显示在主页顶部，他人也能看到。</div>
+          </div>
+          <button type="button" class="cover-btn" id="coverPickBtn">选择颜色</button>
+        </div>
+      </div>
+
+      <div class="card-glass-form">
         <h2><i class="fas fa-clipboard"></i> 账号信息</h2>
         <div class="info-row"><span class="label">用户 ID</span><span class="value" id="infoUserId">--</span></div>
         <div class="info-row"><span class="label">注册时间</span><span class="value" id="infoCreated">--</span></div>
@@ -142,7 +177,7 @@
     (function(){
     var $=function(s){return document.querySelector(s);};
     var sb,user;
-    var currentNick='', currentAvatar='';
+    var currentNick='', currentAvatar='', currentCover='';
     try{sb=KJ.createSupabase();}catch(e){}
     if(sb) KJ.initMessageBanner(sb);
 
@@ -168,14 +203,47 @@
         if(user.email_confirmed_at){$('#infoVerified').textContent='已验证';$('#infoVerified').innerHTML='已验证 <i class="fas fa-check"></i>';$('#infoVerified').style.color='var(--color-success)';}
         else{$('#infoVerified').textContent='未验证';$('#infoVerified').style.color='var(--color-warning)';}
         loadAvatar();
+        loadCover();
       }catch(e){console.error('loadUser:',e);showLoginPrompt();}
     }
+
+    // ---------------- 主页封面 ----------------
+    function paintCoverThumb(){
+      var el=$('#coverThumb');
+      if(!el) return;
+      KJ.paintCover(el, currentCover);
+      var av=$('#coverThumbAv');
+      if(av) KJ.paintAvatar(av, { nick: currentNick, avatar_url: currentAvatar });
+      var val=$('#coverVal');
+      if(val) val.textContent = currentCover ? currentCover.toUpperCase() : '默认';
+    }
+
+    async function loadCover(){
+      if(!sb||!user)return;
+      try{
+        var r=await sb.from('users').select('cover_color').eq('id',user.id).maybeSingle();
+        if(!r.error&&r.data) currentCover=(r.data.cover_color||'').trim();
+      }catch(e){}
+      paintCoverThumb();
+    }
+
+    $('#coverPickBtn').addEventListener('click',function(){
+      if(!user) return;
+      KJ.openCoverPicker({
+        sb: sb,
+        userId: user.id,
+        value: currentCover,
+        nick: currentNick,
+        onSaved: function(hex){ currentCover=hex; paintCoverThumb(); }
+      });
+    });
 
     // ---------------- 头像 ----------------
     function setAvatarUI(avatarUrl){
       currentAvatar=avatarUrl||'';
       KJ.paintAvatar($('#profileAvatarLarge'), { nick: currentNick, avatar_url: currentAvatar });
       $('#avatarRemove').hidden = !currentAvatar;
+      if($('#coverThumb')) paintCoverThumb();
     }
 
     async function loadAvatar(){
