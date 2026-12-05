@@ -1,0 +1,15 @@
+# GitHub Pages 构建配置
+#
+# 站点本身是纯静态文件，这里只做一件事：
+# 把后端源码与数据库迁移脚本排除出构建产物，避免
+# /supabase/functions/*/index.ts、/migration/*.sql 这类实现细节
+# 被当成静态资源直接公开。
+
+exclude:
+  - supabase
+  - migration
+  - upload.py
+  - README.md
+  - .gitignore
+
+plugins: []
