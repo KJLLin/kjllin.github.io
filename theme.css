@@ -19,6 +19,48 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ====================== Touch Baseline ====================== */
+/* 触屏上 tap 不再等 300ms 判双击，点击立即响应 */
+button, [role="button"], a, input[type="submit"], input[type="button"],
+.menu-btn, .theme-btn, .file-btn, .tab, .chip, .menu-item {
+  touch-action: manipulation;
+}
+/* 控件文字不该被长按选中（正文不能加，用户要复制） */
+button, [role="button"], .menu-btn, .theme-btn, .file-btn, .tab, .chip, .menu-item {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 视觉尺寸小于 44px 的圆钮，用不可见命中区补足，不改变排版 */
+@media (pointer: coarse) {
+  .menu-btn, .theme-btn, .file-btn, .theme-chip-btn { position: relative; }
+  .menu-btn::before, .theme-btn::before {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  }
+  .file-btn::before {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  }
+}
+
+/* 触屏：hover 才出现的小操作改为常显，并把命中区补到 44px */
+@media (pointer: coarse) {
+  .game-pin { opacity: 1; }
+  .game-pin::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+  .conv-filter, .space-tab, .chip, .tab, .filter-chip { min-height: 44px; }
+  .theme-chip-btn { min-height: 40px; }
+}
+
+/* 触屏没有真 hover：禁掉会「粘住」的位移/抬升，只保留颜色变化 */
+@media (hover: none) {
+  .menu-item:hover, .game-card:hover, .card:hover, .card-glass:hover,
+  .card-glass-strong:hover, .post-card:hover, .file-item:hover, .conv-item:hover,
+  .news-card:hover, .widget:hover, .stat-card:hover, .rank-row:hover,
+  .doc-card:hover, .setting-row:hover, .feature-card:hover {
+    transform: none !important;
+  }
+}
+
 /* ====================== Design Tokens ====================== */
 :root {
   /* ── Typography ── */
@@ -73,7 +115,9 @@ html {
   /* Text */
   --color-text-primary: #1d1d1f;
   --color-text-secondary: #6e6e73;
-  --color-text-tertiary: #aeaeb2;
+  /* 第三级文本：原 #aeaeb2 在白底只有 2.2:1，低于 WCAG AA 4.5:1；
+     调到 #73737d 后约 4.57:1，既保住层次又能看清（主要用在小字号说明、时间戳） */
+  --color-text-tertiary: #73737d;
   --color-text-inverse: #ffffff;
   --color-text-on-accent: #ffffff;
 
@@ -128,7 +172,10 @@ html {
   --spring-default: cubic-bezier(0.22, 0.03, 0.06, 1.0);   /* damping 1.0, response ~0.35s — 临界阻尼 */
   --spring-snappy: cubic-bezier(0.16, 0.01, 0.06, 1.0);    /* damping 1.0, response ~0.25s — 更快的临界阻尼 */
   --spring-smooth: cubic-bezier(0.3, 0.01, 0.05, 1.0);     /* damping 1.0, response ~0.5s — 更柔和的临界阻尼 */
-  --spring-bounce: cubic-bezier(0.24, 1.08, 0.32, 1.18);   /* damping ~0.8, response 0.35s — 轻微 bounce */
+  --spring-bounce: cubic-bezier(0.24, 1.08, 0.32, 1.18);
+  /* 强缓动：UI 入场/退场用它，替代太弱的内置 ease-out */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);   /* damping ~0.8, response 0.35s — 轻微 bounce */
   --spring-material: cubic-bezier(0.0, 0.0, 0.2, 1.0);     /* Material arrival — 材质到达/离开 */
   --spring-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);  /* Decelerate (scroll-like) — 减速停止 */
   /* 传统 ease-out (兼容保留) */
@@ -325,7 +372,8 @@ button:focus-visible {
 
   --color-text-primary: #f5f5f7;
   --color-text-secondary: #98989d;
-  --color-text-tertiary: #636366;
+  /* 深色下原 #636366 在 #0a0a0c 上只有 2.8:1，提到 #8e8e93 约 5.2:1 */
+  --color-text-tertiary: #8e8e93;
   --color-text-inverse: #1d1d1f;
   --color-text-on-accent: #ffffff;
 
@@ -1516,7 +1564,7 @@ body:has(.bg-glow-1) { background-image: none !important; }
   transition: transform var(--dur-press) var(--spring-press);
 }
 @media (max-width: 520px) {
-  #kj-top { right: 14px; width: 40px; height: 40px; }
+  #kj-top { right: 12px; width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #kj-top { transition: opacity 160ms linear, visibility 160ms linear; transform: none; }
@@ -1528,8 +1576,8 @@ body:has(.bg-glow-1) { background-image: none !important; }
     opacity: 0;
     transform: scale(0.994);
     transition:
-      opacity 130ms cubic-bezier(0.4, 0, 1, 1),
-      transform 130ms cubic-bezier(0.4, 0, 1, 1);
+      opacity 130ms var(--ease-out-strong),
+      transform 130ms var(--ease-out-strong);
     pointer-events: none;
   }
 }

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.hcaptcha.com https://hcaptcha.com https://newassets.hcaptcha.com https://vzqspcuxnwpakofwumat.supabase.co https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://vzqspcuxnwpakofwumat.supabase.co https://*.supabase.co wss://*.supabase.co https://hcaptcha.com https://newassets.hcaptcha.com; frame-src 'self' https://hcaptcha.com https://newassets.hcaptcha.com https://*.hcaptcha.com https://*.hcaptcha.com; media-src 'self'; base-uri 'self'; form-action 'self' https://vzqspcuxnwpakofwumat.supabase.co; object-src 'none'; ">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f3f3f3">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f3f3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <meta name="description" content="KJLLin 文章广场 | 使用 Markdown 自由交流">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -153,6 +154,12 @@
     }
     .page-title p {
       font-size: 14px; color: var(--text-tertiary);
+    }
+    /* 已登录时「写文章」收进标题行，避免顶部再压一条登录信息 */
+    .page-title { position: relative; }
+    .page-write-btn {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      text-decoration: none;
     }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -535,6 +542,7 @@
       .menu-divider { display: none; }
       .container { padding: 72px 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
       .page-title h1 { font-size: 24px; }
+      .page-write-btn { position: static; transform: none; margin-top: 12px; }
       .post-card { padding: 18px; }
       .auth-area { padding: 12px 16px; flex-direction: column; align-items: flex-start; }
       .toolbar { padding: 10px 12px; }
@@ -814,14 +822,26 @@
             '<a href="/discuss/new/" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-block;line-height:1.4"><i class="fas fa-pen-to-square"></i> 写文章</a>' +
             '<button class="btn btn-secondary btn-sm" id="logoutBtnInline">退出登录</button>';
           loginPrompt.style.display = 'none';
+          // 已登录不再重复显示一条「昵称 / 已登录 / 退出登录」，
+          // 用户信息在导航栏，这里只保留一个「写文章」入口
           var authAreaShow = document.getElementById('authArea');
-          if (authAreaShow) authAreaShow.style.display = '';
+          if (authAreaShow) authAreaShow.style.display = 'none';
+          var pt = document.querySelector('.page-title');
+          if (pt && !pt.querySelector('.page-write-btn')) {
+            var wa = document.createElement('a');
+            wa.href = '/discuss/new/';
+            wa.className = 'btn btn-primary page-write-btn';
+            wa.innerHTML = '<i class="fas fa-pen-to-square"></i> 写文章';
+            pt.appendChild(wa);
+          }
           var inlineOut = document.getElementById('logoutBtnInline');
           if (inlineOut) inlineOut.addEventListener('click', doLogout);
         } else {
           // 未登录时隐藏顶部条，只保留下方一条更完整的登录引导，避免同一屏出现两个「登录」
           var authAreaEl = document.getElementById('authArea');
           if (authAreaEl) authAreaEl.style.display = 'none';
+          var wBtn = document.querySelector('.page-write-btn');
+          if (wBtn) wBtn.remove();
           loginPrompt.style.display = 'flex';
         }
       }

@@ -67,6 +67,7 @@ input, textarea, button { font-family: inherit; }
   display: flex; flex-direction: column;
   height: calc(100vh - var(--chat-topbar-h));
   height: calc(100dvh - var(--chat-topbar-h));
+  height: calc(100dvh - var(--chat-topbar-h));
   margin-top: var(--chat-topbar-h);
   overflow: hidden;
 }
