@@ -411,6 +411,50 @@
     document.head.appendChild(st);
   }
 
+  // ====================== 服务端首字头像 ======================
+  // 注册后没有上传头像的账号，由 Edge Function 生成 SVG 存进 Storage 并写回 users.avatar_url。
+  // 同一账号一个会话只尝试一次，失败不重试（下次打开页面再说）。
+  var _avatarEnsuring = {};
+
+  function refreshInitialAvatars(newSrc) {
+    if (!newSrc) return;
+    var imgs = document.querySelectorAll('.kj-av img, img.kj-av-img');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var cur = img.getAttribute('src') || '';
+      if (img.getAttribute('data-init') === '1' || !cur || cur.indexOf('data:image/') === 0) {
+        img.removeAttribute('data-init');
+        img.src = newSrc;
+      }
+    }
+  }
+
+  /**
+   * 请求服务端生成首字头像
+   * @returns {Promise<string>} 成功返回 avatar_url，否则空串
+   */
+  function ensureInitialAvatar(client, uid) {
+    if (!client || !uid || !client.functions) return Promise.resolve('');
+    if (_avatarEnsuring[uid]) return _avatarEnsuring[uid];
+    var flag = 'kj_avatar_try_' + uid;
+    try {
+      if (sessionStorage.getItem(flag)) return Promise.resolve('');
+      sessionStorage.setItem(flag, '1');
+    } catch (e) {}
+
+    _avatarEnsuring[uid] = client.functions.invoke('initial-avatar', { body: {} })
+      .then(function (res) {
+        var d = res && res.data;
+        if (d && d.ok && d.avatar_url) {
+          refreshInitialAvatars(avatarSrc(d.avatar_url));
+          return d.avatar_url;
+        }
+        return '';
+      })
+      .catch(function () { return ''; });
+    return _avatarEnsuring[uid];
+  }
+
   // ====================== 公开资料（服务端白名单） ======================
   /**
    * 批量取公开资料，返回 { id: {id, nick, avatar_url, is_admin, created_at} }
@@ -481,7 +525,7 @@
     var imgSrc = src ? (avCached || src) : initialImg;
     return '<span class="' + cls + '" style="' + style + '" aria-hidden="true">' +
       '<span class="kj-av__txt">' + escapeHtml(avatarInitial(nick)) + '</span>' +
-      (imgSrc ? '<img src="' + escapeHtml(imgSrc) + '" alt=""' + (src ? ' loading="lazy" decoding="async"' : '') + ' onerror="this.remove()">' : '') +
+      (imgSrc ? '<img src="' + escapeHtml(imgSrc) + '" alt=""' + (src ? ' loading="lazy" decoding="async"' : ' data-init="1"') + ' onerror="this.remove()">' : '') +
       '</span>';
   }
 
@@ -508,7 +552,7 @@
       var seed = (user && user.id) || nick || 'kj';
       var iniImg = avatarInitialImage(nick, avatarHue(seed));
       if (iniImg) {
-        el.innerHTML = '<img class="kj-av-img" src="' + escapeHtml(iniImg) + '" alt="">';
+        el.innerHTML = '<img class="kj-av-img" src="' + escapeHtml(iniImg) + '" alt="" data-init="1">';
       } else {
         el.textContent = avatarInitial(nick);
       }
@@ -1603,6 +1647,13 @@
         .then(function(r) {
           avatarCache[uid] = (r && r.data && r.data.avatar_url) || '';
           setProfileMenuItem(user, nickOverride, avatarCache[uid]);
+          if (!avatarCache[uid]) {
+            ensureInitialAvatar(sb, uid).then(function(url) {
+              if (!url) return;
+              avatarCache[uid] = url;
+              setProfileMenuItem(user, nickOverride, url);
+            });
+          }
         })
         .catch(function() {})
         .then(function() { avatarPending[uid] = false; });
@@ -2723,6 +2774,7 @@
     paintAvatar: paintAvatar,
     injectAvatarStyle: injectAvatarStyle,
     toast: toast,
+    ensureInitialAvatar: ensureInitialAvatar,
     gameRun: {
       begin: beginGameRun,
       submit: submitGameScore,
