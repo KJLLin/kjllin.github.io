@@ -545,7 +545,7 @@
       // 隐藏加载态
       const loader = document.getElementById('authLoading'); if (loader) loader.style.display = 'none';
       // 跳转到统一登录页，登录后返回云盘
-      window.location.href = '/login/?redirect=/cloud/';
+      window.location.href = '/login/?redirect=' + encodeURIComponent('/cloud/' + (location.search || ''));
     }
 
     function showDrivePage(user) {

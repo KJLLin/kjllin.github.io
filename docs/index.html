@@ -885,7 +885,7 @@ var docs = {
       + '<a class="feature-card" href="/game/rps/"><div class="fc-icon"><i class="fas fa-hand-back-fist"></i></div><h4>石头剪刀布</h4><p>人机对战 + 双人联机</p></a>'
       + '<a class="feature-card" href="/game/dino/"><div class="fc-icon"><i class="fas fa-dragon"></i></div><h4>恐龙快跑</h4><p>经典跑酷，收集金币</p></a>'
       + '<a class="feature-card" href="/game/tfe/"><div class="fc-icon"><i class="fas fa-puzzle-piece"></i></div><h4>2048</h4><p>数字合并益智游戏</p></a>'
-      + '<a class="feature-card" href="/game/snake/"><div class="fc-icon"><i class="fas fa-snake"></i></div><h4>贪吃蛇</h4><p>经典怀旧游戏</p></a>'
+      + '<a class="feature-card" href="/game/snake/"><div class="fc-icon"><i class="fas fa-worm"></i></div><h4>贪吃蛇</h4><p>经典怀旧游戏</p></a>'
       + '<a class="feature-card" href="/game/schulte/"><div class="fc-icon"><i class="fas fa-table-cells"></i></div><h4>舒尔特方格</h4><p>注意力训练工具</p></a>'
       + '<a class="feature-card" href="/game/coil/"><div class="fc-icon"><i class="fas fa-circle-notch"></i></div><h4>Coil 线圈</h4><p>轨迹封印，开源经典</p></a>'
       + '<a class="feature-card" href="/game/sandboxels/"><div class="fc-icon"><i class="fas fa-flask"></i></div><h4>Sandboxels 沙盒</h4><p>500+ 元素物理模拟</p></a>'
@@ -1401,6 +1401,9 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>石头剪刀布邀请修复：</strong>站内信里的对战邀请卡片点开后可以正常接受并进入房间了——加入、出拳、回合重置、离开全部改由服务端校验，同回合不能改拳；房主与房客的就绪状态也会双向同步。</li>'
+      + '<li><strong>登录回跳保留参数：</strong>未登录时打开邀请链接或带参数的页面，登录后会回到原地址，不再丢掉 <code>?invite=</code> 等参数。</li>'
+      + '<li><strong>图标与细节：</strong>补齐了全站几个因图标子集缺失而显示为空白的小图标（管理后台队列、新纪录提示、贪吃蛇入口）。</li>'
       + '<li><strong>云盘预览重做：</strong>从居中弹窗换成全屏预览层——图片可缩放拖拽、视频音频直接播放、PDF 用浏览器阅读器内嵌显示，Markdown / 代码 / CSV / JSON 各有对应排版。</li>'
       + '<li><strong>图片适配屏幕：</strong>打开时自动缩放到适宜大小（小图也会适度放大），滚轮、双指、双击都能缩放；关闭预览时视频音频立即停止，不再后台播放。</li>'
       + '<li><strong>触屏手势：</strong>手机上左右滑动切换同类型文件，双指缩放、双击放大；底部提示会随设备切换成触摸文案。</li>'

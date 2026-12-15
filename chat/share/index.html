@@ -957,16 +957,10 @@
   }
 
   async function registerInvitees(ids) {
-    var r = await sb.from('rps_rooms').select('invited_users').ilike('code', INVITE_CODE).maybeSingle();
+    // 房主登记受邀人：走服务端 RPC（直接 UPDATE 受 RLS 限制且可能被非房主伪造）
+    var r = await sb.rpc('rps_add_invitees', { p_code: INVITE_CODE, p_ids: ids });
     if (r.error) throw r.error;
-    var cur = (r.data && r.data.invited_users) || [];
-    var seen = {};
-    cur.forEach(function (id) { seen[id] = true; });
-    var merged = cur.slice();
-    ids.forEach(function (id) { if (!seen[id]) { seen[id] = true; merged.push(id); } });
-    if (merged.length === cur.length) return;
-    var up = await sb.from('rps_rooms').update({ invited_users: merged }).ilike('code', INVITE_CODE);
-    if (up.error) throw up.error;
+    if (r.data && r.data.ok === false) throw new Error(r.data.reason || 'register invitees failed');
   }
 
   function showResult(ok, bad, note, fatal) {

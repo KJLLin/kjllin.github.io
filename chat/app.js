@@ -1278,9 +1278,9 @@ async function init() {
 
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
-      window.location.href = '/login/?redirect=/chat';
+      window.location.href = '/login/?redirect=' + encodeURIComponent(location.pathname + location.search);
     } else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-      if (!session?.user) window.location.href = '/login/?redirect=/chat';
+      if (!session?.user) window.location.href = '/login/?redirect=' + encodeURIComponent(location.pathname + location.search);
     } else if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
       if (session?.user) S.user = session.user;
     }
@@ -1288,7 +1288,7 @@ async function init() {
 
   try {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { window.location.href = '/login/?redirect=/chat'; return; }
+    if (!session) { window.location.href = '/login/?redirect=' + encodeURIComponent(location.pathname + location.search); return; }
 
     S.user = session.user;
 
