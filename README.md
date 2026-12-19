@@ -53,6 +53,7 @@
 
 - `verify-captcha`（verify_jwt=false）：hCaptcha 服务端验证；**透传 `expired` 标记**（timeout-or-duplicate），前端据此提示"验证已过期请重新勾选"
 - `upload-ticket`（verify_jwt=true）：大文件上传票据签发；**修复：曾缺失 `serve` import 导致函数启动即崩溃**（OPTIONS 500、所有票据请求失败，前端报"验证失败"），并同样透传 `expired` 标记
+- `cloud-fetch`（verify_jwt=true）：云盘「从链接转存」的远程直链下载代理；限制 50MB / 30 秒、手动跟随最多 3 跳并逐跳检查内网地址（SSRF 防护）、按用户每分钟 30 次限流
 - `auth-gate` / `cpoauth-gate` / `room-cleaner`
 
 部署方式（Management API，token 走 `sbp_...`）：

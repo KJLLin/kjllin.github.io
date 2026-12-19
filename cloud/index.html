@@ -237,6 +237,7 @@
     body.is-selecting .file-list { padding-bottom: 92px; }   /* 给底部操作条留出空间，最后一行不被挡 */
     body.is-selecting .file-item:hover { transform: none; box-shadow: none; }
     .file-item.is-selected { background: var(--color-accent-glow); border-color: var(--color-accent-ring); }
+    .file-item.is-linked { background: var(--color-accent-glow); box-shadow: 0 0 0 2px var(--color-accent-ring) inset; }
     .file-item.is-selected .sel-check { background: var(--color-accent-fill); border-color: var(--color-accent); color: #fff; }
 
     .sel-bar {
@@ -315,6 +316,26 @@
     [data-theme="dark"] .preview-close { background: rgba(255,255,255,0.1); }
     .preview-close:hover { background: rgba(231,76,60,0.2); color: var(--danger); }
     .preview-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--accent-strong); }
+
+    /* ====================== 从链接转存弹窗 ====================== */
+    .link-card { width: 100%; max-width: 460px; text-align: left; background: var(--color-bg-glass-solid); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+    .link-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--accent-strong); }
+    .link-hint { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px; }
+    .link-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+    .link-input { width: 100%; padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-mica); background: var(--bg-mica); color: var(--text-primary); font-size: 14px; font-family: inherit; transition: border-color var(--transition-fast); }
+    .link-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); outline: none; }
+    .link-input::placeholder { color: var(--text-tertiary); }
+    .link-preview { margin-top: 12px; font-size: 13px; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; word-break: break-all; }
+    .link-preview i { margin-top: 3px; color: var(--accent-strong); flex-shrink: 0; }
+    .link-preview .link-from { color: var(--text-tertiary); }
+    .link-preview.is-error { color: var(--danger); }
+    .link-preview.is-error i { color: var(--danger); }
+    .link-preview.hidden { display: none; }
+    .link-actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+    @media (max-width: 520px) {
+      .link-card { padding: 22px 18px; }
+      .link-actions .btn { flex: 1; justify-content: center; }
+    }
 
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 24px; border-radius: 20px; font-size: 14px; z-index: 300; background: var(--text-primary); color: var(--bg-body); box-shadow: 0 4px 16px rgba(0,0,0,0.15); animation: toastIn 0.3s var(--bounce); }
@@ -431,7 +452,7 @@
 
     <!-- 管理员私有空间管理条（私有空间 + 管理员可见） -->
     <div class="admin-manage-bar mica hidden" id="adminManageBar">
-      <span class="manage-label"><i class="fas fa-user-gear"></i> 输入用户邮箱可管理其私有文件</span>
+      <span class="manage-label"><i class="fas fa-user-gear"></i> 管理员：默认只显示自己的文件，输入邮箱查看他人</span>
       <input type="email" class="manage-email-input" id="adminEmailInput" placeholder="user@example.com" autocomplete="off" aria-label="按注册邮箱查看用户空间">
       <button class="btn btn-primary" id="adminEmailViewBtn" type="button"><i class="fas fa-magnifying-glass"></i> 查看</button>
       <button class="btn btn-outline" id="adminEmailClearBtn" type="button"><i class="fas fa-eraser"></i> 清除</button>
@@ -444,6 +465,7 @@
       <button class="btn btn-outline" id="sortBtn" title="切换排序方式"><i class="fas fa-list"></i> <span id="sortLabel">最近更新</span></button>
       <button class="btn btn-outline" id="selectBtn" title="多选文件"><i class="fas fa-check-double"></i> 选择</button>
       <button class="btn btn-outline" id="refreshBtn"><i class="fas fa-arrows-rotate"></i> 刷新</button>
+      <button class="btn btn-outline" id="transferLinkBtn" type="button" title="把链接里的文件保存到当前空间里我的云盘"><i class="fas fa-link"></i> 从链接转存</button>
       <div class="storage-info">
         <span id="storageText">已用 --</span>
         <div class="storage-bar"><div class="storage-bar-fill" id="storageBar" style="width:0%"></div></div>
@@ -485,6 +507,20 @@
     </div>
   </div>
 
+  <div id="linkModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle" style="z-index:260">
+    <div class="preview-card link-card">
+      <h3 id="linkModalTitle" class="link-title">从链接转存</h3>
+      <p class="link-hint">粘贴云盘文件链接或任意 http(s) 直链，文件会保存到「<span id="linkTargetSpace">公共空间</span>」里你的目录。</p>
+      <label class="link-label" for="linkUrlInput">文件链接</label>
+      <input type="url" id="linkUrlInput" class="link-input" placeholder="https://example.com/file.pdf" autocomplete="off" spellcheck="false">
+      <div class="link-preview hidden" id="linkPreview"></div>
+      <div class="link-actions">
+        <button type="button" class="btn btn-primary" id="linkSaveBtn"><i class="fas fa-download"></i> 转存</button>
+        <button type="button" class="btn btn-outline" id="linkCancelBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
 <!-- 多选操作条 -->
 <div class="sel-bar" id="selBar" role="toolbar" aria-label="已选文件操作">
   <span class="sel-count"><b id="selCount">0</b> 项</span>
@@ -509,9 +545,33 @@
     function isPrivateSpace() { return currentSpace === 'private'; }
     function spaceLabel() { return isPrivateSpace() ? '私有空间' : '公共空间'; }
     function updateSpaceUI() {
-      $('#headerSub').textContent = isPrivateSpace()
-        ? '私有空间 · 仅自己可见（每人 50MB，下载链接限时有效）'
-        : '公共空间 · 所有登录用户共享，文件公开可访问';
+      if (isPrivateSpace() && isAdmin && adminTarget) {
+        $('#headerSub').textContent = '私有空间 · 正在查看 ' + (adminTarget.nick || adminTarget.id.substring(0, 8)) + ' 的文件（管理员）';
+      } else {
+        $('#headerSub').textContent = isPrivateSpace()
+          ? '私有空间 · 仅自己可见（每人 50MB，下载链接限时有效）'
+          : '公共空间 · 所有登录用户共享，文件公开可访问';
+      }
+    }
+    // 文件链接 /cloud/?space=<public|private>&file=<存储路径>：
+    // 打开时切到对应空间，登录后定位并高亮该文件
+    var linkedFile = null;
+    function applyUrlSpaceAndFile() {
+      try {
+        var q = new URLSearchParams(location.search);
+        var sp = q.get('space');
+        if (sp === 'public' || sp === 'private') {
+          if (sp !== currentSpace) {
+            currentSpace = sp;
+            document.querySelectorAll('.space-tab').forEach(function (t) {
+              t.classList.toggle('active', t.dataset.space === sp);
+            });
+            updateSpaceUI();
+          }
+        }
+        var f = q.get('file');
+        if (f) linkedFile = f;
+      } catch (e) {}
     }
     var sb = KJ.createSupabase();
     KJ.initMessageBanner(sb);
@@ -545,16 +605,8 @@
       currentUser = user;
       $('#authPage').classList.add('hidden');
       $('#driveContent').classList.remove('hidden');
-      // 支持从设置页「私有云盘空间」直达私有空间
-      try {
-        if (new URLSearchParams(location.search).get('space') === 'private' && currentSpace !== 'private') {
-          currentSpace = 'private';
-          document.querySelectorAll('.space-tab').forEach(function (t) {
-            t.classList.toggle('active', t.dataset.space === 'private');
-          });
-          updateSpaceUI();
-        }
-      } catch (e) {}
+      // 支持从设置页「私有云盘空间」直达私有空间，以及 ?file= 链接定位文件
+      applyUrlSpaceAndFile();
       // 查询管理员权限后再加载文件（管理员可管理所有文件）
       fetchIsAdmin(user.id).then(function(admin) {
         isAdmin = admin;
@@ -634,8 +686,8 @@
       if (!sb) return [];
       try {
         // 公共空间：所有用户共享全桶视图（cloud_read_all），递归列出所有用户目录
-        // 私有空间：普通用户仅列自己的目录；管理员递归全部（指定 adminTarget 时仅列该用户目录）
-        const scanAll = !isPrivateSpace() || (isAdmin && !adminTarget);
+        // 私有空间：只列自己的目录；管理员默认也只看自己，指定 adminTarget 后才列该用户目录
+        const scanAll = !isPrivateSpace();
         const prefix = scanAll ? '' : (adminTarget ? adminTarget.id + '/' : (currentUser?.id ? currentUser.id + '/' : ''));
         const bucket = sb.storage.from(bucketName());
         const { data, error } = await bucket.list(prefix, {
@@ -648,7 +700,7 @@
         let items = data || [];
         let basePrefix = prefix;
         if (scanAll) {
-          // 递归列出所有用户目录下的文件（公共空间所有用户；私有空间管理员）
+          // 递归列出所有用户目录下的文件（公共空间）
           const allFiles = [];
           for (const entry of items) {
             if (entry.id) {
@@ -1100,6 +1152,7 @@
         cachedFiles = files;
         renderFiles(true);   // 仅首次加载播放进场动画
         if (isPrivateSpace()) refreshQuota();
+        focusLinkedFile();
       } catch(e) {
         if (seq !== _loadSeq) return;
         console.warn('loadAndRender error:', e);
@@ -1112,6 +1165,28 @@
           removeFilesSkeleton();
         }
       }
+    }
+
+    // 打开带 ?file= 的链接后：定位并滚动到该文件；找不到时提示一次
+    function focusLinkedFile() {
+      if (!linkedFile) return;
+      var target = linkedFile;
+      var hit = cachedFiles.some(function (f) { return f.name === target; });
+      if (!hit) {
+        var tip = '链接里的文件不在当前列表，可能已被删除';
+        if (isPrivateSpace()) {
+          tip = isAdmin
+            ? '链接里的文件不在你的私有空间：若属于他人，可在上方输入对方邮箱查看'
+            : '链接里的文件不在当前列表：私有文件仅本人可见，或链接已失效';
+        }
+        KJ.toast(tip, 4000);
+        linkedFile = null;
+        return;
+      }
+      requestAnimationFrame(function () {
+        var el = document.querySelector('.file-item.is-linked');
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
     }
 
     // 解析存储路径为显示文件名（路径格式：{userId}/{timestamp}_{encodedName}）
@@ -1158,8 +1233,8 @@
         empty.style.display = 'block';
       } else {
         empty.style.display = 'none';
-        // 上传者标签：公共空间所有用户可见；私有空间保持管理员视图
-        const showOwnerMeta = !isPrivateSpace() || isAdmin;
+        // 上传者标签：公共空间所有用户可见；私有空间只有管理员查看他人时显示
+        const showOwnerMeta = !isPrivateSpace() || (isAdmin && !!adminTarget);
         list.innerHTML = filtered.map((f, i) => {
           const displayName = KJ.escapeHtml(parseDisplayName(f.name));
           // 上传者：优先昵称/邮箱前缀（ownerCache），无缓存回退 id 前8位；管理员上传者加盾牌
@@ -1171,7 +1246,7 @@
           // 删除按钮：仅管理员或文件所有者可见（RLS 服务端已强制，此处为 UI 层隐藏）
           const canDelete = isAdmin || (f.owner && f.owner === currentUser?.id);
           return `
-          <div class="file-item mica${selected.has(f.name) ? ' is-selected' : ''}" data-path="${KJ.escapeHtml(f.name)}" ${animate ? `style="animation:slideUp 0.4s var(--win-ease) ${i * 0.04}s both"` : ''}>
+          <div class="file-item mica${selected.has(f.name) ? ' is-selected' : ''}${linkedFile === f.name ? ' is-linked' : ''}" data-path="${KJ.escapeHtml(f.name)}" ${animate ? `style="animation:slideUp 0.4s var(--win-ease) ${i * 0.04}s both"` : ''}>
             <button type="button" class="sel-check" data-sel="1" aria-label="选择 ${displayName}" aria-pressed="${selected.has(f.name) ? 'true' : 'false'}"><i class="fas fa-check"></i></button>
             <div class="file-icon">${getFileIcon(f.type, parseDisplayName(f.name))}${(() => {
               if (!f.type || f.type.indexOf('image/') !== 0) return '';
@@ -1186,6 +1261,7 @@
             <div class="file-actions">
               <button class="file-btn" data-action="preview" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="预览" aria-label="预览 ${displayName}"><i class="fas fa-eye"></i></button>
               <button class="file-btn" data-action="download" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" title="下载" aria-label="下载 ${displayName}"><i class="fas fa-download"></i></button>
+              <button class="file-btn" data-action="copylink" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" title="复制文件链接" aria-label="复制 ${displayName} 的链接"><i class="fas fa-link"></i></button>
               <button class="file-btn" data-action="share" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="发送给站内信好友" aria-label="把 ${displayName} 发送给站内信好友"><i class="fas fa-paper-plane"></i></button>
               ${canDelete ? `<button class="file-btn del-btn" data-action="delete" data-name="${KJ.escapeHtml(f.name)}" title="删除" aria-label="删除 ${displayName}"><i class="fas fa-trash"></i></button>` : ''}
             </div>
@@ -1439,6 +1515,8 @@
         openCloudPreview(hit);
       } else if (action === 'download') {
         getFileUrl(btn.dataset.path).then(url => { if (url) downloadFile(url, btn.dataset.name); });
+      } else if (action === 'copylink') {
+        copyCloudFileLink(btn.dataset.path);
       } else if (action === 'delete') {
         deleteFile(btn.dataset.name);
       } else if (action === 'share') {
@@ -1485,6 +1563,253 @@
     $('#selDeleteBtn').addEventListener('click', deleteSelected);
     $('#searchBox').addEventListener('input', function(){ renderFiles(false); });
 
+    // ====================== 复制链接 / 从链接转存 ======================
+    var SUPABASE_HOST = (function () { try { return new URL(KJ.SUPABASE_URL).hostname; } catch (e) { return ''; } })();
+    var _linkPrevFocus = null;
+
+    function fallbackCopy(text, done) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) { KJ.toast('复制失败，请手动复制地址栏'); }
+      ta.remove();
+    }
+
+    function copyText(text, okMsg) {
+      var done = function () { KJ.toast(okMsg || '链接已复制'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    // 本站文件链接：/cloud/?space=public|private&file=<存储路径>
+    function copyCloudFileLink(path) {
+      var url = location.origin + '/cloud/?space=' + (isPrivateSpace() ? 'private' : 'public') +
+        '&file=' + encodeURIComponent(path || '');
+      copyText(url, isPrivateSpace() ? '链接已复制（私有文件仅你和管理员能打开）' : '链接已复制');
+    }
+
+    // 允许用户省略协议（example.com/a.zip）、// 开头或直接贴站内路径
+    function normalizeLinkInput(input) {
+      var s = String(input || '').trim();
+      if (!s) return '';
+      if (s.indexOf('//') === 0) return 'https:' + s;
+      if (/^https?:\/\//i.test(s)) return s;
+      if (s.charAt(0) === '/') return s;
+      if (/^[\w-]+(\.[\w-]+)+(:\d+)?(\/|$)/.test(s)) return 'https://' + s;
+      return '';
+    }
+
+    // 解析链接：{ kind:'site'|'remote', ... }；无法识别返回 null
+    function parseTransferLink(raw) {
+      var clean = normalizeLinkInput(raw);
+      if (!clean) return null;
+      var u;
+      try { u = new URL(clean, location.origin); } catch (e) { return null; }
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+
+      // 1) 本站云盘文件链接 /cloud/?file=...
+      if (u.origin === location.origin && /^\/cloud\/?$/.test(u.pathname)) {
+        var file = u.searchParams.get('file') || '';
+        if (file) {
+          var sp = u.searchParams.get('space') === 'private' ? 'private' : 'public';
+          return { kind: 'site', space: sp, path: file, name: parseDisplayName(file) };
+        }
+      }
+      // 2) 站内信分享页链接 /chat/share/?share=...
+      if (u.origin === location.origin && /^\/chat\/share\/?$/.test(u.pathname)) {
+        var sh = u.searchParams.get('share') || '';
+        if (sh) {
+          return {
+            kind: 'site',
+            space: u.searchParams.get('space') === 'private' ? 'private' : 'public',
+            path: sh,
+            name: u.searchParams.get('name') || parseDisplayName(sh),
+            size: Number(u.searchParams.get('size')) || 0,
+            type: u.searchParams.get('mime') || ''
+          };
+        }
+      }
+      // 3) 存储桶公开直链
+      if (SUPABASE_HOST && u.hostname === SUPABASE_HOST) {
+        var prefix = '/storage/v1/object/public/cloud-drive/';
+        if (u.pathname.indexOf(prefix) === 0) {
+          var p = '';
+          try { p = decodeURIComponent(u.pathname.slice(prefix.length)); } catch (e) { p = ''; }
+          if (p) return { kind: 'site', space: 'public', path: p, name: parseDisplayName(p) };
+        }
+      }
+      // 4) 其它 http(s) 直链：由服务端取回
+      var seg = '';
+      try { seg = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || ''); } catch (e) { seg = ''; }
+      return { kind: 'remote', url: u.toString(), name: seg };
+    }
+
+    // 远程直链有时只给 application/octet-stream，按后缀补一个能通过白名单的 MIME
+    function guessTypeByName(name) {
+      var ext = String(name || '').split('.').pop().toLowerCase();
+      var map = {
+        txt: 'text/plain', md: 'text/markdown', csv: 'text/csv', json: 'application/json', xml: 'application/xml',
+        pdf: 'application/pdf',
+        zip: 'application/zip', rar: 'application/x-rar-compressed', '7z': 'application/x-7z-compressed', gz: 'application/gzip', tar: 'application/x-tar',
+        doc: 'application/msword',
+        docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        xls: 'application/vnd.ms-excel',
+        xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ppt: 'application/vnd.ms-powerpoint',
+        pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp', ico: 'image/x-icon', avif: 'image/avif',
+        mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', avi: 'video/x-msvideo',
+        mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', flac: 'audio/flac'
+      };
+      return map[ext] || '';
+    }
+
+    function syncLinkPreview() {
+      var box = $('#linkPreview');
+      if (!box) return;
+      var raw = String($('#linkUrlInput').value || '').trim();
+      if (!raw) { box.className = 'link-preview hidden'; box.innerHTML = ''; return; }
+      var info = parseTransferLink(raw);
+      if (!info) {
+        box.className = 'link-preview is-error';
+        box.innerHTML = '<i class="fas fa-circle-exclamation"></i><span>无法识别这个链接，需要云盘文件链接或 http / https 直链</span>';
+        return;
+      }
+      box.className = 'link-preview';
+      if (info.kind === 'site') {
+        box.innerHTML = '<i class="fas fa-cloud"></i><span>本站文件：' + KJ.escapeHtml(info.name || '未命名') +
+          ' <span class="link-from">（' + (info.space === 'private' ? '私有空间' : '公共空间') + '）</span></span>';
+      } else {
+        box.innerHTML = '<i class="fas fa-globe"></i><span>外部链接：' + KJ.escapeHtml(info.name || '文件') +
+          ' <span class="link-from">（由服务器下载后保存）</span></span>';
+      }
+    }
+
+    function openLinkModal() {
+      if (isPrivateSpace() && isAdmin && adminTarget) { KJ.toast('正在查看他人空间，不能转存文件'); return; }
+      var m = $('#linkModal');
+      if (!m) return;
+      _linkPrevFocus = document.activeElement;
+      $('#linkTargetSpace').textContent = isPrivateSpace() ? '私有空间' : '公共空间';
+      $('#linkUrlInput').value = '';
+      var box = $('#linkPreview');
+      box.className = 'link-preview hidden';
+      box.innerHTML = '';
+      var btn = $('#linkSaveBtn');
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> 转存'; }
+      m.classList.remove('hidden');
+      setTimeout(function () { var inp = $('#linkUrlInput'); if (inp) inp.focus(); }, 30);
+    }
+
+    function closeLinkModal() {
+      var m = $('#linkModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      var btn = $('#linkSaveBtn');
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> 转存'; }
+      if (_linkPrevFocus && _linkPrevFocus.focus) {
+        try { _linkPrevFocus.focus(); } catch (e) {}
+      }
+      _linkPrevFocus = null;
+    }
+
+    async function doTransferFromLink() {
+      var rawEl = $('#linkUrlInput');
+      var raw = String((rawEl && rawEl.value) || '').trim();
+      var info = parseTransferLink(raw);
+      if (!info) { KJ.toast('无法识别这个链接，请粘贴云盘文件链接或 http(s) 直链'); return; }
+      if (!currentUser) { KJ.toast('请先登录'); return; }
+      if (isPrivateSpace() && isAdmin && adminTarget) { KJ.toast('正在查看他人空间，不能转存文件'); return; }
+      if (!KJ.rateLimit('cloud_transfer', 2500, 1, '操作过于频繁，请稍后再试')) return;
+
+      var btn = $('#linkSaveBtn');
+      if (btn && btn.disabled) return;
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在转存…'; }
+      try {
+        var file;
+        if (info.kind === 'site') {
+          var ownerSeg = info.path.split('/')[0] || '';
+          var srcBucket = info.space === 'private' ? 'cloud-drive-private' : 'cloud-drive';
+          if (srcBucket === bucketName() && ownerSeg === currentUser.id) {
+            KJ.toast('这是你自己云盘里的文件，无需转存');
+            return;
+          }
+          var res = await sb.storage.from(srcBucket).download(info.path);
+          if (res.error) {
+            var em = res.error.message || '';
+            var missing = /not[\s_-]*found|404|does not exist/i.test(em) || !em;
+            // 私有桶在行级权限过滤后也表现为“找不到”，对访客统一提示更准确的原因
+            if (info.space === 'private' && (missing || /denied|permission|unauthorized|403/i.test(em))) {
+              throw new Error('无法访问：私有文件仅本人或管理员可见，或链接已失效');
+            }
+            if (missing) throw new Error('文件不存在或链接已失效');
+            throw new Error(em || '无法读取文件');
+          }
+          var name = info.name || parseDisplayName(info.path) || '文件';
+          var type = info.type || (res.data && res.data.type) || guessTypeByName(name) || '';
+          file = new File([res.data], name, { type: type });
+        } else {
+          var sess = (await sb.auth.getSession()).data.session;
+          var rsp = await fetch(KJ.SUPABASE_URL + '/functions/v1/cloud-fetch', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': KJ.SUPABASE_KEY,
+              'Authorization': 'Bearer ' + ((sess && sess.access_token) || '')
+            },
+            body: JSON.stringify({ url: info.url })
+          });
+          if (!rsp.ok) {
+            var msg = '';
+            try { var j = await rsp.json(); msg = (j && j.error) || ''; } catch (e) {}
+            throw new Error(msg || ('链接获取失败（HTTP ' + rsp.status + '）'));
+          }
+          var ct = (rsp.headers.get('content-type') || '').split(';')[0].trim();
+          var xname = '';
+          try { xname = decodeURIComponent(rsp.headers.get('x-file-name') || ''); } catch (e) {}
+          var blob = await rsp.blob();
+          var fname = xname || info.name || '文件';
+          var ftype = (ct && ct !== 'application/octet-stream') ? ct : (guessTypeByName(fname) || '');
+          file = new File([blob], fname, { type: ftype });
+        }
+        closeLinkModal();
+        await handleFiles([file]);
+      } catch (e) {
+        KJ.toast('转存失败：' + ((e && e.message) || '请稍后重试'), 4500);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> 转存'; }
+      }
+    }
+
+    // 弹窗事件：打开/关闭、实时解析预览、回车转存、Esc 关闭、Tab 焦点循环
+    var _linkModal = $('#linkModal');
+    if (_linkModal) {
+      $('#transferLinkBtn').addEventListener('click', openLinkModal);
+      $('#linkCancelBtn').addEventListener('click', closeLinkModal);
+      $('#linkUrlInput').addEventListener('input', syncLinkPreview);
+      $('#linkUrlInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); doTransferFromLink(); }
+      });
+      $('#linkSaveBtn').addEventListener('click', doTransferFromLink);
+      _linkModal.addEventListener('click', function (e) { if (e.target === _linkModal) closeLinkModal(); });
+      document.addEventListener('keydown', function (e) {
+        if (_linkModal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { closeLinkModal(); return; }
+        if (e.key === 'Tab') {
+          var items = _linkModal.querySelectorAll('input, button, a[href]');
+          if (!items.length) return;
+          var first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+    }
+
     // ====================== 管理员私有空间邮箱管理 ======================
     function updateAdminManageUI() {
       const bar = document.getElementById('adminManageBar');
@@ -1494,17 +1819,23 @@
       bar.classList.toggle('hidden', !showBar);
       const active = showBar && adminTarget;
       banner.classList.toggle('hidden', !active);
-      // 管理他人空间时禁止上传：上传会落到管理员自己的目录，容易误操作
+      // 查看他人空间时禁止上传/转存：文件会落到管理员自己的目录，容易误操作
       const upBtn = document.getElementById('uploadBtn');
+      const linkBtn = document.getElementById('transferLinkBtn');
       if (upBtn) {
         upBtn.disabled = !!active;
         upBtn.style.opacity = active ? '0.5' : '';
-        upBtn.title = active ? '管理他人空间时不能上传' : '';
+        upBtn.title = active ? '查看他人空间时不能上传' : '';
+      }
+      if (linkBtn) {
+        linkBtn.disabled = !!active;
+        linkBtn.style.opacity = active ? '0.5' : '';
+        linkBtn.title = active ? '查看他人空间时不能转存' : '把链接里的文件保存到当前空间里我的云盘';
       }
       if (active) {
         const nick = adminTarget.nick || adminTarget.id.substring(0, 8);
-        banner.innerHTML = '<i class="fas fa-user-gear"></i> 正在管理用户 ' + KJ.escapeHtml(nick) + ' 的私有空间（只读）' +
-          '<span class="banner-actions"><button class="btn btn-outline" id="adminTargetExitBtn" type="button" style="padding:6px 14px;font-size:13px"><i class="fas fa-xmark"></i> 退出管理</button></span>';
+        banner.innerHTML = '<i class="fas fa-user-gear"></i> 正在查看用户 ' + KJ.escapeHtml(nick) + ' 的私有空间' +
+          '<span class="banner-actions"><button class="btn btn-outline" id="adminTargetExitBtn" type="button" style="padding:6px 14px;font-size:13px"><i class="fas fa-xmark"></i> 返回我的空间</button></span>';
         const exitBtn = document.getElementById('adminTargetExitBtn');
         if (exitBtn) exitBtn.addEventListener('click', adminClearTarget);
       }
@@ -1519,7 +1850,9 @@
         if (error) throw error;
         if (!data) { KJ.toast('未找到该用户'); return; }
         adminTarget = { id: data.id, nick: data.nick || '' };
+        linkedFile = null;
         $('#searchBox').value = '';
+        updateSpaceUI();
         updateAdminManageUI();
         loadAndRender();
       } catch(e) {
@@ -1529,8 +1862,10 @@
 
     function adminClearTarget() {
       adminTarget = null;
+      linkedFile = null;
       const input = document.getElementById('adminEmailInput');
       if (input) input.value = '';
+      updateSpaceUI();
       updateAdminManageUI();
       loadAndRender();
     }
@@ -1548,6 +1883,7 @@
       const space = tab.dataset.space;
       if (space === currentSpace) return;
       currentSpace = space;
+      linkedFile = null;
       document.querySelectorAll('.space-tab').forEach(t => t.classList.toggle('active', t.dataset.space === space));
       $('#searchBox').value = '';
       updateSpaceUI();

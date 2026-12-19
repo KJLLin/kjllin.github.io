@@ -1194,8 +1194,8 @@ var docs = {
   'cloud': {
     title: '资源云盘',
     category: '云盘',
-    meta: '上传、下载、分享与 50MB 私有空间',
-    toc: [['公共空间与私有空间', 'spaces'], ['上传文件', 'upload'], ['文件管理', 'manage'], ['在线预览', 'preview'], ['分享给好友', 'share']],
+    meta: '上传、转存、分享与 50MB 私有空间',
+    toc: [['公共空间与私有空间', 'spaces'], ['上传文件', 'upload'], ['从链接转存', 'transfer'], ['文件管理', 'manage'], ['在线预览', 'preview'], ['分享给好友', 'share']],
     content: '<p>资源云盘提供文件上传、管理和分享功能，分为<strong>公共空间</strong>和<strong>私有空间</strong>两个独立区域。</p>'
       + '<h2 id="spaces">公共空间与私有空间<a href="#spaces" class="anchor-icon">#</a></h2>'
       + '<ul><li><strong>公共空间</strong> — 所有登录用户共享，文件可通过公开 URL 访问，适合分享</li>'
@@ -1208,10 +1208,19 @@ var docs = {
       + '<li><span class="step-content">私有空间按账号累计 <strong>50MB</strong>，超出后服务端会拒绝上传，需要先删除旧文件。</span></li>'
       + '<li><span class="step-content">上传完成后文件出现在列表中，可下载、分享或删除。</span></li>'
       + '</ol>'
+      + '<h2 id="transfer">从链接转存<a class="anchor-icon" href="#transfer">#</a></h2>'
+      + '<p>每个文件右侧的<strong>链条</strong>图标可以<strong>复制文件链接</strong>（形如 <code>/cloud/?space=public&file=…</code>）；打开链接会切到对应空间并定位高亮该文件。</p>'
+      + '<p>工具栏的「<strong>从链接转存</strong>」支持三种来源，文件会保存到<strong>当前空间</strong>里你自己的目录：</p>'
+      + '<ul>'
+      + '<li><strong>云盘文件链接</strong> — 本站 <code>/cloud/?file=…</code> 或站内信分享页链接，公共空间的文件任何登录用户都能转存；私有文件仅本人或管理员可读</li>'
+      + '<li><strong>存储直链</strong> — 公共桶的 <code>/storage/v1/object/public/cloud-drive/…</code> 地址</li>'
+      + '<li><strong>外部直链</strong> — 任意 http / https 直链由服务器取回后上传，单文件 50MB 以内；本机与内网地址会被拒绝</li>'
+      + '</ul>'
+      + '<div class="admonition admonition--note"><span class="admonition-icon"><i class="fas fa-circle-info"></i></span><div class="admonition-content"><span class="admonition-heading">说明</span><p>转存走正常上传流程：私有空间照常占用你的 50MB 配额，大于 5MB 需要完成人机验证，类型沿用上传白名单。管理员查看他人空间时不能转存。</p></div></div>'
       + '<h2 id="manage">文件管理<a class="anchor-icon" href="#manage">#</a></h2>'
       + '<ul><li>支持按文件名搜索、预览、下载与删除</li><li>列表显示文件名、大小与上传时间</li>'
       + '<li>中文文件名会完整保留：存储层使用编码路径，下载时还原为原始文件名与后缀</li>'
-      + '<li>公共空间按上传者分目录展示；私有空间普通用户只能看到自己的文件，管理员可按邮箱查看指定用户</li>'
+      + '<li>公共空间按上传者分目录展示；私有空间只显示你自己的文件——<strong>管理员默认也只看自己的</strong>，在顶部输入对方邮箱后才查看该用户的文件，看完可一键返回</li>'
       + '<li>顶部的排序按钮在<strong>最近更新 / 名称 / 大小</strong>之间循环，选择记在本机，换页面也保持</li>'
       + '<li>点「选择」进入多选：点行内任意位置勾选，底部操作条可以<strong>全选、批量下载、批量删除</strong>；只能删除自己上传的文件，管理员除外</li></ul>'
       + '<h2 id="preview">在线预览<a href="#preview" class="anchor-icon">#</a></h2>'
@@ -1393,6 +1402,7 @@ var docs = {
       + '<tr><td><code>verify-captcha</code></td><td>单独校验一个 hCaptcha token</td><td>登录页、大文件上传</td></tr>'
       + '<tr><td><code>upload-ticket</code></td><td>签发大文件上传票据，把验证结果绑到一次性凭证上</td><td>云盘上传</td></tr>'
       + '<tr><td><code>initial-avatar</code></td><td>给没有头像的账号生成首字头像，存进 Storage 并写回资料</td><td>登录后自动</td></tr>'
+      + '<tr><td><code>cloud-fetch</code></td><td>云盘「从链接转存」的外部直链下载代理：登录校验、50MB 上限、超时与内网地址拦截</td><td>云盘转存外部链接</td></tr>'
       + '<tr><td><code>admin-phone</code></td><td>管理员维护手机号账号：注册、绑定、改邮箱、改密码</td><td>管理后台</td></tr>'
       + '<tr><td><code>client-ip</code></td><td>返回调用方的真实 IP，用于登录设备记录</td><td>登录成功后</td></tr>'
       + '<tr><td><code>room-cleaner</code></td><td>清理过期的联机对战房间</td><td>定时任务</td></tr>'
@@ -1421,6 +1431,9 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>从链接转存：</strong>云盘工具栏新增「从链接转存」，粘贴云盘文件链接、站内信分享链接或任意 http(s) 直链，文件直接存进当前空间的自己目录；每个文件多了链条按钮可复制链接，打开链接会自动切到对应空间并高亮该文件。</li>'
+      + '<li><strong>管理员私有空间更清爽：</strong>管理员进私有空间默认只看到自己的文件，需要查看某位用户时在顶部输入对方邮箱即可，看完一键返回自己的空间；查看他人时不能上传或转存。</li>'
+      + '<li><strong>远程直链转存有护栏：</strong>外部链接由服务端代理取回（跨域不再受限），单文件 50MB 以内、30 秒超时，本机与内网地址一律拒绝，转存仍走原有配额与人机验证。</li>'
       + '<li><strong>全站可访问性体检：</strong>按钮、图标按钮与输入框都补齐了可读的名称；键盘可以操作顶部菜单、通知筛选、文档目录与站内信会话，Esc 能关闭弹窗、更新提示与手机侧栏并把焦点送回原处。</li>'
       + '<li><strong>深色模式对比度：</strong>浅色与深色两套主题的强调色文字、三级说明文字、资讯来源与输入框占位提示全部达到 4.5:1；白字蓝底的按钮改用专用强调色，深色下不再发灰。</li>'
       + '<li><strong>手机点得更准：</strong>返回按钮、主题开关、各类标签、编辑器工具栏与个人主页按钮的点击区域放大到 40px 左右，误触明显减少；Coil 页面也允许自行缩放查看。</li>'
