@@ -452,8 +452,8 @@
 
     <!-- 管理员私有空间管理条（私有空间 + 管理员可见） -->
     <div class="admin-manage-bar mica hidden" id="adminManageBar">
-      <span class="manage-label"><i class="fas fa-user-gear"></i> 管理员：默认只显示自己的文件，输入邮箱查看他人</span>
-      <input type="email" class="manage-email-input" id="adminEmailInput" placeholder="user@example.com" autocomplete="off" aria-label="按注册邮箱查看用户空间">
+      <span class="manage-label"><i class="fas fa-user-gear"></i> 管理员：默认只显示自己的文件，输入邮箱或手机号查看他人</span>
+      <input type="text" class="manage-email-input" id="adminEmailInput" placeholder="邮箱或手机号" autocomplete="off" spellcheck="false" aria-label="按邮箱或手机号查看用户空间">
       <button class="btn btn-primary" id="adminEmailViewBtn" type="button"><i class="fas fa-magnifying-glass"></i> 查看</button>
       <button class="btn btn-outline" id="adminEmailClearBtn" type="button"><i class="fas fa-eraser"></i> 清除</button>
     </div>
@@ -1176,7 +1176,7 @@
         var tip = '链接里的文件不在当前列表，可能已被删除';
         if (isPrivateSpace()) {
           tip = isAdmin
-            ? '链接里的文件不在你的私有空间：若属于他人，可在上方输入对方邮箱查看'
+            ? '链接里的文件不在你的私有空间：若属于他人，可在上方输入对方邮箱或手机号查看'
             : '链接里的文件不在当前列表：私有文件仅本人可见，或链接已失效';
         }
         KJ.toast(tip, 4000);
@@ -1841,14 +1841,38 @@
       }
     }
 
+    // 手机号候选写法：库内统一存 +86xxxxxxxxxxx，同时兼容 11 位、86 前缀、带空格横线的写法
+    function phoneCandidates(input) {
+      var s = String(input || '').replace(/[\s\-()（）]/g, '');
+      if (!s) return [];
+      if (s.charAt(0) === '+') s = s.slice(1);
+      var list = [];
+      if (/^86(1\d{10})$/.test(s)) { list.push('+86' + s.slice(2), s.slice(2)); }
+      else if (/^1\d{10}$/.test(s)) { list.push('+86' + s, s); }
+      else if (/^\d{6,15}$/.test(s)) { list.push('+' + s, s); }
+      return list.filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+    }
+
     async function adminViewUser() {
       const input = document.getElementById('adminEmailInput');
-      const email = (input?.value || '').trim();
-      if (!email) { KJ.toast('请输入用户邮箱'); return; }
+      const raw = (input?.value || '').trim();
+      if (!raw) { KJ.toast('请输入邮箱或手机号'); return; }
       try {
-        const { data, error } = await sb.from('users').select('id,nick').eq('email', email).maybeSingle();
+        var data = null, error = null;
+        if (raw.indexOf('@') !== -1) {
+          // 邮箱账号
+          var q1 = await sb.from('users').select('id,nick').eq('email', raw).maybeSingle();
+          data = q1.data; error = q1.error;
+        } else {
+          // 手机号账号（包括没有邮箱的账号）
+          var cands = phoneCandidates(raw);
+          if (!cands.length) { KJ.toast('请输入正确的邮箱或手机号'); return; }
+          var q2 = await sb.from('users').select('id,nick').in('phone', cands);
+          if (q2.error) { error = q2.error; }
+          else { data = (q2.data && q2.data[0]) || null; }
+        }
         if (error) throw error;
-        if (!data) { KJ.toast('未找到该用户'); return; }
+        if (!data) { KJ.toast('未找到该用户（请输入注册邮箱或手机号）'); return; }
         adminTarget = { id: data.id, nick: data.nick || '' };
         linkedFile = null;
         $('#searchBox').value = '';
