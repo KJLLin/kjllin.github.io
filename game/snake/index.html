@@ -11,6 +11,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -161,7 +162,7 @@
       transition: color var(--transition-fast);
     }
     .score-value.best {
-      font-size: 22px; color: var(--accent);
+      font-size: 22px; color: var(--accent-strong);
       margin-top: 4px;
     }
 
@@ -237,7 +238,7 @@
     .modal-score {
       font-family: "Consolas", "Cascadia Code", "SF Mono", "Fira Code", monospace;
       font-size: 42px; font-weight: 700;
-      color: var(--accent); margin-bottom: 4px;
+      color: var(--accent-strong); margin-bottom: 4px;
     }
     .modal-best {
       font-size: 13px; color: var(--text-tertiary); margin-bottom: 20px;
@@ -256,7 +257,7 @@
       transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
     }
     .modal-btn.primary {
-      background: var(--accent); color: #fff;
+      background: var(--accent-fill); color: #fff;
     }
     .modal-btn.primary:hover { background: var(--accent-light); }
     .modal-btn.primary:active { transform: scale(0.97); }
@@ -289,7 +290,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -301,7 +302,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -331,7 +332,7 @@
       </div>
     </div>
     <div id="authHint" style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-tertiary)">
-      <a href="/login/?redirect=/game/snake/" style="color:var(--accent);text-decoration:none">登录</a> 以同步游戏记录到云端
+      <a href="/login/?redirect=/game/snake/" style="color:var(--accent-strong);text-decoration:none">登录</a> 以同步游戏记录到云端
     </div>
 
     <!-- 游戏画布 -->
@@ -478,7 +479,7 @@
         var nick = user.user_metadata?.nick || user.email?.split('@')[0] || '用户';
         hint.innerHTML = '<span style="color:var(--success)"><i class="fas fa-check"></i></span> 已登录：' + KJ.escapeHtml(nick) + ' · 记录将自动同步云端';
       } else {
-        hint.innerHTML = '<a href="/login/?redirect=/game/snake/" style="color:var(--accent);text-decoration:none">登录</a> 以同步游戏记录到云端';
+        hint.innerHTML = '<a href="/login/?redirect=/game/snake/" style="color:var(--accent-strong);text-decoration:none">登录</a> 以同步游戏记录到云端';
       }
     }
 

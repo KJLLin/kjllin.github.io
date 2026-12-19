@@ -12,6 +12,7 @@
   <meta name="description" content="KJLLin 资源云盘 - 云端文件管理">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/preview.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -119,16 +120,16 @@
     @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
-    .header-icon { font-size: 40px; color: var(--color-accent); margin-bottom: 12px; animation: scaleIn 0.5s var(--bounce) 0.1s both; }
+    .header-icon { font-size: 40px; color: var(--color-accent-strong); margin-bottom: 12px; animation: scaleIn 0.5s var(--bounce) 0.1s both; }
     .header-title { font-size: 28px; font-weight: 700; color: var(--text-primary); }
     .header-sub { font-size: 13px; color: var(--text-tertiary); margin-top: 6px; }
 
     .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; padding: 16px 20px; border-radius: var(--radius-md); animation: slideUp 0.6s var(--win-ease) 0.2s both; }
     .btn { padding: 9px 18px; border-radius: var(--radius-sm); border: none; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default); font-family: inherit; }
-    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent-fill); color: #fff; }
     .btn-primary:hover { background: var(--accent-light); transform: translateY(-1px); box-shadow: 0 4px 12px var(--accent-glow); }
     .btn-outline { background: transparent; border: 1px solid var(--border-mica); color: var(--text-secondary); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-glow); }
     .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: 0.5; pointer-events: none; }
 
@@ -138,7 +139,7 @@
 
     .storage-info { margin-left: auto; font-size: 12px; color: var(--text-tertiary); white-space: nowrap; }
     .storage-bar { width: 80px; height: 4px; border-radius: 2px; background: var(--border-mica); margin-top: 4px; overflow: hidden; }
-    .storage-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s var(--win-ease); }
+    .storage-bar-fill { height: 100%; background: var(--accent-fill); border-radius: 2px; transition: width 0.5s var(--win-ease); }
 
     /* ====================== 空间切换（公共/私有） ====================== */
     .space-tabs {
@@ -153,7 +154,7 @@
       display: flex; align-items: center; gap: 7px;
       transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
     }
-    .space-tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px var(--accent-glow); }
+    .space-tab.active { background: var(--accent-fill); color: #fff; box-shadow: 0 2px 10px var(--accent-glow); }
     .space-tab:not(.active):hover { background: var(--bg-mica-hover); color: var(--text-primary); }
     .space-tab:active { transform: scale(0.96); }
     @media (max-width: 520px) { .space-tab { flex: 1; padding: 9px 12px; } .space-tabs { width: 100%; } }
@@ -176,7 +177,7 @@
     .admin-target-banner {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       padding: 10px 18px; border-radius: var(--radius-md);
-      margin-bottom: 14px; font-size: 13px; color: var(--accent);
+      margin-bottom: 14px; font-size: 13px; color: var(--accent-strong);
       animation: slideUp 0.4s var(--win-ease) both;
     }
     .admin-target-banner .banner-actions { margin-left: auto; }
@@ -187,13 +188,13 @@
     }
 
     /* 管理员徽章（标题旁） */
-    .admin-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: var(--radius-full); background: var(--accent-glow); color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.5px; vertical-align: middle; margin-left: 10px; }
+    .admin-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: var(--radius-full); background: var(--accent-glow); color: var(--accent-strong); font-size: 12px; font-weight: 600; letter-spacing: 0.5px; vertical-align: middle; margin-left: 10px; }
 
     /* 上传进度条 */
     .upload-progress-wrap { margin-top: 12px; display: none; }
     .upload-progress-wrap.active { display: block; }
     .upload-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--border-mica); overflow: hidden; }
-    .upload-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s var(--spring-smooth); width: 0%; }
+    .upload-progress-fill { height: 100%; background: var(--accent-fill); border-radius: 3px; transition: width 0.3s var(--spring-smooth); width: 0%; }
     .upload-progress-text { font-size: 12px; color: var(--text-secondary); margin-top: 4px; display: flex; justify-content: space-between; }
 
     .drop-zone { border: 2px dashed var(--border-mica); border-radius: var(--radius-md); padding: 32px; text-align: center; margin-bottom: 20px; transition: border-color var(--transition-normal), background var(--transition-normal), transform var(--transition-normal); animation: slideUp 0.6s var(--win-ease) 0.25s both; color: var(--text-tertiary); }
@@ -217,7 +218,7 @@
     .file-actions { display: flex; gap: 4px; flex-shrink: 0; }
     .file-btn { width: 34px; height: 34px; border-radius: var(--radius-sm); border: none; background: rgba(220,220,220,0.3); cursor: pointer; font-size: 14px; display: grid; place-items: center; transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast); }
     [data-theme="dark"] .file-btn { background: rgba(40,40,40,0.4); }
-    .file-btn:hover { background: var(--accent-glow); color: var(--accent); }
+    .file-btn:hover { background: var(--accent-glow); color: var(--accent-strong); }
     .file-btn.del-btn:hover { background: rgba(231,76,60,0.15); color: var(--danger); }
     .file-btn:active { transform: scale(0.9); }
 
@@ -236,7 +237,7 @@
     body.is-selecting .file-list { padding-bottom: 92px; }   /* 给底部操作条留出空间，最后一行不被挡 */
     body.is-selecting .file-item:hover { transform: none; box-shadow: none; }
     .file-item.is-selected { background: var(--color-accent-glow); border-color: var(--color-accent-ring); }
-    .file-item.is-selected .sel-check { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .file-item.is-selected .sel-check { background: var(--color-accent-fill); border-color: var(--color-accent); color: #fff; }
 
     .sel-bar {
       position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
@@ -313,7 +314,7 @@
     .preview-close { position: absolute; top: 10px; right: 14px; width: 32px; height: 32px; border-radius: var(--radius-sm); border: none; background: rgba(0,0,0,0.08); cursor: pointer; font-size: 18px; display: grid; place-items: center; }
     [data-theme="dark"] .preview-close { background: rgba(255,255,255,0.1); }
     .preview-close:hover { background: rgba(231,76,60,0.2); color: var(--danger); }
-    .preview-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+    .preview-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--accent-strong); }
 
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 24px; border-radius: 20px; font-size: 14px; z-index: 300; background: var(--text-primary); color: var(--bg-body); box-shadow: 0 4px 16px rgba(0,0,0,0.15); animation: toastIn 0.3s var(--bounce); }
@@ -347,7 +348,7 @@
       transition: border-color var(--transition-fast);
     }
     .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-    .link { color: var(--accent); font-size: 13px; cursor: pointer; text-decoration: none; }
+    .link { color: var(--accent-strong); font-size: 13px; cursor: pointer; text-decoration: none; }
     .link:hover { text-decoration: underline; }
     .auth-card .btn { width: 100%; justify-content: center; padding: 11px; font-size: 15px; }
 
@@ -385,7 +386,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item active"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -397,7 +398,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item active"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -431,7 +432,7 @@
     <!-- 管理员私有空间管理条（私有空间 + 管理员可见） -->
     <div class="admin-manage-bar mica hidden" id="adminManageBar">
       <span class="manage-label"><i class="fas fa-user-gear"></i> 输入用户邮箱可管理其私有文件</span>
-      <input type="email" class="manage-email-input" id="adminEmailInput" placeholder="user@example.com" autocomplete="off">
+      <input type="email" class="manage-email-input" id="adminEmailInput" placeholder="user@example.com" autocomplete="off" aria-label="按注册邮箱查看用户空间">
       <button class="btn btn-primary" id="adminEmailViewBtn" type="button"><i class="fas fa-magnifying-glass"></i> 查看</button>
       <button class="btn btn-outline" id="adminEmailClearBtn" type="button"><i class="fas fa-eraser"></i> 清除</button>
     </div>
@@ -439,7 +440,7 @@
     <div class="toolbar mica">
       <button class="btn btn-primary" id="uploadBtn"><i class="fas fa-upload"></i> 上传文件</button>
       <input type="file" id="fileInput" multiple hidden>
-      <input type="text" class="search-box" id="searchBox" placeholder="搜索文件...">
+      <input type="text" class="search-box" id="searchBox" placeholder="搜索文件..." aria-label="搜索文件">
       <button class="btn btn-outline" id="sortBtn" title="切换排序方式"><i class="fas fa-list"></i> <span id="sortLabel">最近更新</span></button>
       <button class="btn btn-outline" id="selectBtn" title="多选文件"><i class="fas fa-check-double"></i> 选择</button>
       <button class="btn btn-outline" id="refreshBtn"><i class="fas fa-arrows-rotate"></i> 刷新</button>
@@ -481,17 +482,6 @@
       <h3 style="margin-bottom:12px">文件超过5MB，请完成验证</h3>
       <div id="captchaCloud"></div>
       <button class="btn btn-outline" id="captchaCancelBtn" style="margin-top:12px">取消</button>
-    </div>
-  </div>
-
-  <div id="shareModal" class="overlay hidden" style="z-index:260">
-    <div class="preview-card" style="max-width:420px">
-      <h3 style="margin-bottom:6px"><i class="fas fa-paper-plane"></i> 发送给站内信好友</h3>
-      <p id="shareFileTitle" style="font-size:12px;color:var(--text-tertiary);margin-bottom:12px;word-break:break-all"></p>
-      <input id="shareUserSearch" class="search-box-input" placeholder="输入昵称 / 邮箱 / 手机号搜索（至少 2 字符）" autocomplete="off" style="width:100%;padding:10px 14px;border:1px solid var(--border-mica);border-radius:var(--radius-full);background:var(--bg-mica);color:var(--text-primary);font-size:14px;margin-bottom:10px">
-      <div id="shareUserList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:2px"></div>
-      <div id="shareEmpty" style="text-align:center;padding:20px;color:var(--text-tertiary);font-size:13px">输入关键词搜索好友</div>
-      <button class="btn btn-outline" id="shareCancelBtn" style="margin-top:12px;width:100%">取消</button>
     </div>
   </div>
 
@@ -1194,10 +1184,10 @@
               ${ownerLabel}
             </div>
             <div class="file-actions">
-              <button class="file-btn" data-action="preview" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="预览"><i class="fas fa-eye"></i></button>
-              <button class="file-btn" data-action="download" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" title="下载"><i class="fas fa-download"></i></button>
-              <button class="file-btn" data-action="share" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="发送给站内信好友"><i class="fas fa-paper-plane"></i></button>
-              ${canDelete ? `<button class="file-btn del-btn" data-action="delete" data-name="${KJ.escapeHtml(f.name)}" title="删除"><i class="fas fa-trash"></i></button>` : ''}
+              <button class="file-btn" data-action="preview" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="预览" aria-label="预览 ${displayName}"><i class="fas fa-eye"></i></button>
+              <button class="file-btn" data-action="download" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" title="下载" aria-label="下载 ${displayName}"><i class="fas fa-download"></i></button>
+              <button class="file-btn" data-action="share" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="发送给站内信好友" aria-label="把 ${displayName} 发送给站内信好友"><i class="fas fa-paper-plane"></i></button>
+              ${canDelete ? `<button class="file-btn del-btn" data-action="delete" data-name="${KJ.escapeHtml(f.name)}" title="删除" aria-label="删除 ${displayName}"><i class="fas fa-trash"></i></button>` : ''}
             </div>
           </div>`;
         }).join('');
@@ -1465,108 +1455,6 @@
       }
     });
 
-    // ====================== 分享文件给站内信好友 ======================
-    let _sharePath = '', _shareName = '', _shareFriends = [], _shareSeq = 0, _shareTimer = null;
-    async function buildShareUrl(path) {
-      // 公共空间：公开 URL；私有空间：1 小时限时签名 URL
-      if (!isPrivateSpace()) {
-        const { data } = sb.storage.from(bucketName()).getPublicUrl(path);
-        return data.publicUrl;
-      }
-      const { data } = await sb.storage.from(bucketName()).createSignedUrl(path, 3600);
-      return data && data.signedUrl ? data.signedUrl : '';
-    }
-
-    // 渲染分享候选用户（数据来自 search_users RPC，只有昵称 + 脱敏提示）
-    function renderShareFriends(items, query) {
-      const list = $('#shareUserList');
-      const empty = $('#shareEmpty');
-      const q = (query || '').trim();
-      if (!items.length) {
-        list.innerHTML = '';
-        empty.style.display = '';
-        empty.textContent = q.length >= 2 ? '未找到匹配的用户' : '输入昵称、邮箱或手机号搜索用户（至少 2 个字符）';
-        return;
-      }
-      empty.style.display = 'none';
-      list.innerHTML = items.map(u => {
-        const dn = KJ.escapeHtml(u.nick || '用户');
-        const sub = KJ.escapeHtml(u.hint || '');
-        const badge = u.is_admin ? ' <span class="chat-admin-badge"><i class="fas fa-shield-halved"></i> 管理员</span>' : '';
-        return `<button type="button" class="share-user-item" data-id="${u.id}" data-nick="${KJ.escapeHtml(u.nick || '')}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;border-radius:10px;background:transparent;color:var(--text-primary);font-size:14px;cursor:pointer;width:100%;text-align:left;transition:background .2s" onmouseover="this.style.background='var(--bg-mica-hover)'" onmouseout="this.style.background='transparent'">
-          <span style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;display:grid;place-items:center;font-size:14px;font-weight:600;flex-shrink:0">${KJ.escapeHtml(Array.from(u.nick || '?')[0] || '?')}</span>
-          <span style="min-width:0;flex:1;display:flex;flex-direction:column"><span style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${dn}${badge}</span>${sub?`<span style="font-size:11px;color:var(--text-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sub}</span>`:''}</span>
-          <i class="fas fa-paper-plane" style="color:var(--text-tertiary);font-size:12px"></i></button>`;
-      }).join('');
-    }
-
-    // 服务端搜索：不再预加载全部用户，也不再下发 email / phone 原值
-    async function searchShareUsers(term) {
-      const q = (term || '').trim();
-      if (!sb || q.length < 2) {
-        _shareFriends = [];
-        renderShareFriends([], q);
-        return;
-      }
-      const seq = ++_shareSeq;
-      try {
-        const { data, error } = await sb.rpc('search_users', { p_term: q });
-        if (seq !== _shareSeq) return;           // 丢弃过期响应
-        if (error) throw error;
-        _shareFriends = data || [];
-        renderShareFriends(_shareFriends, q);
-      } catch(e) {
-        if (seq !== _shareSeq) return;
-        console.warn('share search failed:', e);
-        _shareFriends = [];
-        renderShareFriends([], q);
-      }
-    }
-
-    async function openShare(path, name) {
-      if (!sb || !currentUser) { KJ.toast('请先登录'); return; }
-      _sharePath = path; _shareName = name;
-      $('#shareFileTitle').textContent = '分享：' + name;
-      $('#shareUserSearch').value = '';
-      $('#shareModal').classList.remove('hidden');
-      _shareFriends = [];
-      _shareSeq++;
-      renderShareFriends([], '');
-    }
-
-    async function sendShareTo(uid) {
-      const btn = document.querySelector('.share-user-item[data-id="' + uid + '"]');
-      if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
-      try {
-        const url = await buildShareUrl(_sharePath);
-        const body = '📎 我在云盘分享了文件「' + _shareName + '」\n' + (url || '(获取链接失败)') + (url && isPrivateSpace() ? '\n（私有空间链接 1 小时内有效）' : '');
-        const r = await sb.rpc('send_message', {
-          p_recipients: [uid],
-          p_text: body,
-          p_client_id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2))
-        });
-        if (r.error) throw r.error;
-        const row = Array.isArray(r.data) ? r.data[0] : null;
-        if (!row || !row.ok) throw new Error((row && row.reason) || '发送失败');
-        KJ.toast('已发送给好友');
-        $('#shareModal').classList.add('hidden');
-      } catch(e) {
-        KJ.toast('发送失败：' + (e.message || '未知错误'));
-        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
-      }
-    }
-    $('#shareUserSearch').addEventListener('input', function() {
-      const v = this.value;
-      clearTimeout(_shareTimer);
-      _shareTimer = setTimeout(() => searchShareUsers(v), 280);
-    });
-    $('#shareUserList').addEventListener('click', (e) => {
-      const it = e.target.closest('.share-user-item');
-      if (it) sendShareTo(it.dataset.id);
-    });
-    $('#shareCancelBtn').addEventListener('click', () => $('#shareModal').classList.add('hidden'));
-
-
     // 云盘事件
     $('#uploadBtn').addEventListener('click', () => $('#fileInput').click());
     $('#fileInput').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
@@ -1744,6 +1632,7 @@
       $('#captchaModal').classList.add('hidden');
       if(_cloudWidgetId!==null){try{if(typeof hcaptcha!=='undefined')hcaptcha.reset(_cloudWidgetId)}catch(_){}}
     }
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !$('#captchaModal').classList.contains('hidden')){ $('#captchaCancelBtn').click(); } });
     $('#captchaCancelBtn').addEventListener('click',()=>{
       $('#captchaModal').classList.add('hidden');
       if(_captchaResolve){_captchaResolve(false);_captchaResolve=null;}

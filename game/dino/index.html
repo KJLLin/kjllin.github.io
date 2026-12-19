@@ -9,7 +9,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
     <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
-    <link rel="stylesheet" href="/theme.css">
+    <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
+  <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
   <title>恐龙快跑升级版 · KJLLin</title>
@@ -125,7 +126,7 @@
             min-height: 56px;
             font-size: 20px;
             font-weight: 700;
-            background: var(--color-accent);
+            background: var(--color-accent-fill);
             color: var(--color-text-on-accent);
             border-color: transparent;
             box-shadow: 0 4px 14px var(--color-accent-glow);
@@ -171,7 +172,7 @@
   <nav class="menu-bar mica" id="menuBar">
     <span class="menu-logo">KJLLin</span>
     <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-    <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+    <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
     <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
     <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
     <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -183,7 +184,7 @@
   </nav>
   <div class="mobile-menu-dropdown mica" id="mobileMenu">
     <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-    <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+    <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
     <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
     <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
     <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -201,7 +202,7 @@
       云端最高分: <span id="dinoCloudBest">-</span> | 我云最高分: <span id="dinoMyBest">-</span>
     </div>
     <div id="authHint" style="margin-top:6px;font-size:12px;color:var(--color-text-tertiary);text-align:center;">
-      <a href="/login/?redirect=/game/dino/" style="color:var(--color-accent);text-decoration:none">登录</a> 以同步游戏记录到云端
+      <a href="/login/?redirect=/game/dino/" style="color:var(--color-accent-strong);text-decoration:none">登录</a> 以同步游戏记录到云端
     </div>
     <div id="touchBtns">
         <button class="touch-btn" id="btnLeft"><i class="fas fa-wind"></i> 左风</button>
@@ -272,7 +273,7 @@
             var nick = user.user_metadata?.nick || user.email?.split('@')[0] || '用户';
             hint.innerHTML = '<span style="color:var(--color-success)"><i class="fas fa-check"></i></span> 已登录：' + KJ.escapeHtml(nick) + ' · 记录将自动同步云端';
           } else {
-            hint.innerHTML = '<a href="/login/?redirect=/game/dino/" style="color:var(--color-accent);text-decoration:none">登录</a> 以同步游戏记录到云端';
+            hint.innerHTML = '<a href="/login/?redirect=/game/dino/" style="color:var(--color-accent-strong);text-decoration:none">登录</a> 以同步游戏记录到云端';
           }
         }
 

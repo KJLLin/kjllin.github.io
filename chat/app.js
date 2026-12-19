@@ -366,16 +366,18 @@ const ConvList = {
     const adminBadge = p.is_admin
       ? '<span class="chat-admin-badge"><i class="fas fa-shield-halved"></i> 管理员</span>' : '';
 
-    return `<div class="conv-item" data-id="${c.partnerId}" role="button" tabindex="0" aria-label="与 ${U.escape(name)} 的对话">
-      ${avatar}
-      <div class="conv-body">
-        <div class="conv-top">
-          <span class="conv-name">${U.escape(name)}${adminBadge}</span>
-          <span class="conv-time">${time}</span>
-        </div>
-        <div class="conv-preview">${preview || '<span class="conv-draft">暂无消息</span>'}${badge}</div>
-      </div>
-      <button class="conv-menu-trigger" data-id="${c.partnerId}" data-blocked="${isBlocked}" title="更多操作" aria-label="更多操作">⋮</button>
+    return `<div class="conv-item" data-id="${c.partnerId}">
+      <button type="button" class="conv-open" data-id="${c.partnerId}" aria-label="与 ${U.escape(name)} 的对话">
+        ${avatar}
+        <span class="conv-body">
+          <span class="conv-top">
+            <span class="conv-name">${U.escape(name)}${adminBadge}</span>
+            <span class="conv-time">${time}</span>
+          </span>
+          <span class="conv-preview">${preview || '<span class="conv-draft">暂无消息</span>'}${badge}</span>
+        </span>
+      </button>
+      <button type="button" class="conv-menu-trigger" data-id="${c.partnerId}" data-blocked="${isBlocked}" title="更多操作" aria-label="更多操作">⋮</button>
     </div>`;
   },
 
@@ -1057,13 +1059,6 @@ function bindEvents() {
   };
   $('#convList')?.addEventListener('click', onConvClick);
   $('#blockedList')?.addEventListener('click', onConvClick);
-  const onConvKey = (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const item = e.target.closest('.conv-item');
-    if (item) { e.preventDefault(); ChatView.open(item.dataset.id); }
-  };
-  $('#convList')?.addEventListener('keydown', onConvKey);
-  $('#blockedList')?.addEventListener('keydown', onConvKey);
 
   // 屏蔽区折叠
   $('#blockedHeader')?.addEventListener('click', () => {

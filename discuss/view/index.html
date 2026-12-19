@@ -166,7 +166,7 @@
       padding: 6px 14px; border-radius: var(--radius-sm);
       transition: color var(--transition-fast), background var(--transition-fast);
     }
-    .back-link:hover { color: var(--accent); background: var(--accent-glow); }
+    .back-link:hover { color: var(--accent-strong); background: var(--accent-glow); }
     .back-link .arrow { font-size: 16px; transition: transform var(--transition-fast); }
     .back-link:hover .arrow { transform: translateX(-3px); }
 
@@ -200,7 +200,7 @@
     .post-card .post-meta .author { display: inline-flex; align-items: center; gap: 7px; }
     .post-card .post-meta .author .author-av { flex-shrink: 0; }
     .post-card .post-meta .author {
-      font-weight: 600; color: var(--accent);
+      font-weight: 600; color: var(--accent-strong);
     }
     .post-card .post-meta .dot {
       width: 3px; height: 3px; border-radius: 50%; background: var(--text-tertiary);
@@ -219,7 +219,7 @@
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 11px; padding: 3px 12px; border-radius: var(--radius-full);
       border: 1px solid var(--border-mica-hover); background: transparent;
-      color: var(--accent); cursor: pointer; font-family: inherit; line-height: 1.5;
+      color: var(--accent-strong); cursor: pointer; font-family: inherit; line-height: 1.5;
       transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast); white-space: nowrap;
     }
     .post-card .post-meta .follow-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
@@ -250,7 +250,7 @@
     .markdown-body h3 { font-size: 17px; }
     .markdown-body h4 { font-size: 15px; }
     .markdown-body p { margin: 10px 0; }
-    .markdown-body a { color: var(--accent); text-decoration: none; }
+    .markdown-body a { color: var(--accent-strong); text-decoration: none; }
     .markdown-body a:hover { text-decoration: underline; }
     .markdown-body img { max-width: 100%; border-radius: var(--radius-sm); }
     .markdown-body blockquote {
@@ -287,7 +287,7 @@
     }
     .markdown-body :not(pre) > code {
       background: var(--code-bg);
-      color: var(--accent);
+      color: var(--accent-strong);
       padding: 2px 6px; border-radius: 4px;
       font-size: 0.88em; border: 1px solid var(--code-border);
     }
@@ -309,7 +309,7 @@
     }
     .code-block-wrapper:hover .copy-btn { opacity: 1; }
     .code-block-wrapper .copy-btn:hover {
-      background: var(--accent); color: #fff; border-color: var(--accent);
+      background: var(--accent-fill); color: #fff; border-color: var(--accent);
     }
     .code-block-wrapper .copy-btn.copied {
       background: var(--color-success, #28a745); color: #fff; border-color: var(--color-success, #28a745);
@@ -341,7 +341,7 @@
     .not-found p { font-size: 14px; color: var(--text-tertiary); margin-bottom: 20px; line-height: 1.6; }
     .not-found .btn {
       display: inline-block; padding: 10px 24px; border-radius: var(--radius-sm);
-      background: var(--accent); color: #fff; text-decoration: none;
+      background: var(--accent-fill); color: #fff; text-decoration: none;
       font-size: 14px; font-weight: 500;
       transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default);
     }
@@ -434,7 +434,7 @@
       padding: 5px 10px; border-radius: 8px; font-weight: 500;
       transition: color var(--transition-fast), background var(--transition-fast);
     }
-    .crumb-link:hover { color: var(--accent); background: var(--accent-glow); }
+    .crumb-link:hover { color: var(--accent-strong); background: var(--accent-glow); }
     .crumb-link i { font-size: 11px; }
 
     .paper-kicker {
@@ -445,7 +445,7 @@
     .kicker-badge {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 2px 9px; border-radius: 999px;
-      background: var(--accent-glow); color: var(--accent);
+      background: var(--accent-glow); color: var(--accent-strong);
       font-size: 11px; font-weight: 600; letter-spacing: 0;
     }
     .kdot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .5; }
@@ -486,7 +486,7 @@
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 11.5px; padding: 4px 13px; border-radius: 999px;
       border: 1px solid var(--border-mica-hover); background: transparent;
-      color: var(--accent); cursor: pointer; font-family: inherit; line-height: 1.5;
+      color: var(--accent-strong); cursor: pointer; font-family: inherit; line-height: 1.5;
       transition: background var(--transition-fast), color var(--transition-fast),
                   border-color var(--transition-fast), transform var(--duration-instant) var(--spring-default);
       white-space: nowrap;
@@ -517,7 +517,7 @@
     .paper .markdown-body h4 { font-size: 1.02em; margin: 1.4em 0 .5em; }
     .paper .markdown-body ul, .paper .markdown-body ol { margin: 0 0 1.1em; padding-left: 1.5em; }
     .paper .markdown-body li { margin: .35em 0; }
-    .paper .markdown-body li::marker { color: var(--accent); }
+    .paper .markdown-body li::marker { color: var(--accent-strong); }
     .paper .markdown-body blockquote {
       border-left: 3px solid var(--accent);
       background: var(--accent-glow-weak, rgba(10, 132, 255, .06));
@@ -530,7 +530,7 @@
       box-shadow: 0 4px 18px rgba(0, 0, 0, .08); cursor: zoom-in;
     }
     .paper .markdown-body a {
-      color: var(--accent); text-decoration: none;
+      color: var(--accent-strong); text-decoration: none;
       border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
       transition: border-color .18s ease, background .18s ease;
     }
@@ -574,7 +574,7 @@
       transition: background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
       white-space: nowrap;
     }
-    .mini-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+    .mini-btn:hover { color: var(--accent-strong); border-color: var(--accent); background: var(--accent-glow); }
     .mini-btn:active { transform: scale(.96); }
     .mini-btn.following { color: var(--text-tertiary); border-color: transparent; background: var(--bg-mica-hover); }
 
@@ -591,7 +591,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     .big-act i { font-size: 14px; }
-    .big-act:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+    .big-act:hover { color: var(--accent-strong); border-color: var(--accent); background: var(--accent-glow); }
     .big-act:active { transform: scale(.96); }
     .big-act.is-on { color: var(--color-danger); border-color: rgba(255, 69, 58, .35); background: rgba(255, 69, 58, .09); }
     .big-act[data-act="bookmark"].is-on { color: #ff9f0a; border-color: rgba(255, 159, 10, .38); background: rgba(255, 159, 10, .1); }
@@ -617,7 +617,7 @@
       cursor: pointer; transition: background .16s ease, color .16s ease, transform .12s ease;
     }
     .side-act i { font-size: 16px; }
-    .side-act:hover { background: var(--bg-mica-hover); color: var(--accent); }
+    .side-act:hover { background: var(--bg-mica-hover); color: var(--accent-strong); }
     .side-act:active { transform: scale(.94); }
     .side-act.is-on { color: var(--color-danger); }
     .side-act[data-act="bookmark"].is-on { color: #ff9f0a; }
@@ -637,7 +637,7 @@
     }
     .toc-link.lvl3 { padding-left: 23px; font-size: 12px; opacity: .9; }
     .toc-link:hover { color: var(--text-secondary); }
-    .toc-link.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+    .toc-link.active { color: var(--accent-strong); border-left-color: var(--accent); font-weight: 600; }
     .toc-empty { font-size: 12px; color: var(--text-tertiary); padding: 4px 0 6px 11px; }
 
     /* -------------------- 移动端底部操作条 -------------------- */
@@ -728,7 +728,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -740,7 +740,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>

@@ -16,6 +16,7 @@
   <meta name="description" content="发布新文章 - KJLLin 文章广场">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/vendor/easymde/easymde.min.css">
   <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
@@ -33,7 +34,7 @@
     .page-header{margin-bottom:24px;animation:fadeUp 0.5s var(--win-ease)}
     @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
     .page-header .back-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text-tertiary);text-decoration:none;font-weight:500;padding:6px 14px;border-radius:var(--radius-sm);transition: color var(--transition-fast), background var(--transition-fast)}
-    .page-header .back-link:hover{color:var(--accent);background:var(--accent-glow)}
+    .page-header .back-link:hover{color:var(--accent-strong);background:var(--accent-glow)}
     .page-header h1{font-size:24px;font-weight:700;color:var(--text-primary);margin-top:12px}
 
     .card{padding:24px;border-radius:var(--radius-lg);box-shadow:var(--shadow-rest);animation:fadeUp 0.5s var(--win-ease) 0.1s both}
@@ -45,20 +46,20 @@
     .captcha-row{display:flex;justify-content:center;margin-bottom:16px;min-height:78px}
     .btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
     .btn{font-size:13px;padding:8px 20px;border-radius:var(--radius-sm);border:none;cursor:pointer;font-family:inherit;font-weight:500;transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default)}
-    .btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-light)}
+    .btn-primary{background:var(--accent-fill);color:#fff}.btn-primary:hover{background:var(--accent-light)}
     .btn-primary:active{transform:scale(0.96);transition:transform var(--duration-instant) var(--spring-default)}
     .btn-secondary{background:var(--bg-mica);color:var(--text-secondary);border:1px solid var(--border-mica)}
-    .btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-secondary:hover{border-color:var(--accent);color:var(--accent-strong)}
     .btn-secondary:active{transform:scale(0.96);transition:transform var(--duration-instant) var(--spring-default)}
     .btn:disabled{opacity:0.5;cursor:not-allowed}
 
     .vis-row{display:flex;gap:8px;flex-wrap:wrap}
     .vis-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-full);border:1px solid var(--border-mica);background:var(--bg-mica);color:var(--text-secondary);font-size:13px;cursor:pointer;font-family:inherit;transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast)}
-    .vis-chip:hover{border-color:var(--accent);color:var(--accent)}
+    .vis-chip:hover{border-color:var(--accent);color:var(--accent-strong)}
     .vis-chip:active{transform:scale(0.95);transition:transform var(--duration-instant) var(--spring-default)}
-    .vis-chip.active{border-color:transparent;background:var(--accent);color:#fff}
+    .vis-chip.active{border-color:transparent;background:var(--accent-fill);color:#fff}
     .vis-chip.active i{opacity:0.9}
-    .vis-chip.private.active{background:var(--color-accent);color:var(--color-text-on-accent)}
+    .vis-chip.private.active{background:var(--color-accent-fill);color:var(--color-text-on-accent)}
     .vis-hint{font-size:12px;color:var(--text-tertiary);margin-top:6px}
 
     .EasyMDEContainer{margin-bottom:0}
@@ -66,7 +67,7 @@
     .EasyMDEContainer .CodeMirror-cursor{border-left-color:var(--accent)!important}
     .EasyMDEContainer .editor-toolbar{border-radius:var(--radius-sm) var(--radius-sm) 0 0;border:1px solid var(--border-mica)!important;border-bottom:none!important;background:var(--bg-mica)!important}
     .EasyMDEContainer .editor-toolbar button{color:var(--text-secondary)!important}
-    .EasyMDEContainer .editor-toolbar button:hover,.EasyMDEContainer .editor-toolbar button.active{color:var(--accent)!important;background:var(--accent-glow)!important;border-color:var(--accent)!important}
+    .EasyMDEContainer .editor-toolbar button:hover,.EasyMDEContainer .editor-toolbar button.active{color:var(--accent-strong)!important;background:var(--accent-glow)!important;border-color:var(--accent)!important}
     .EasyMDEContainer .editor-statusbar{border-radius:0 0 var(--radius-sm) var(--radius-sm);border:1px solid var(--border-mica)!important;border-top:none!important;background:var(--bg-mica)!important;color:var(--text-tertiary)!important}
 
     .login-prompt{text-align:center;padding:60px 20px;border-radius:var(--radius-lg);box-shadow:var(--shadow-rest);animation:fadeUp 0.5s var(--win-ease)}
@@ -77,6 +78,11 @@
     @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}}
 
     @media(max-width:768px){.card{padding:18px}.container{padding:72px 12px calc(40px + env(safe-area-inset-bottom, 0px))}}
+
+    @media (pointer: coarse) {
+      .EasyMDEContainer .editor-toolbar button,
+      .EasyMDEContainer .editor-toolbar a { width: 40px; height: 40px; }
+    }
   </style>
 </head>
 <body>
@@ -86,7 +92,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -98,7 +104,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -120,7 +126,7 @@
 
     <div class="card mica" id="postForm">
       <div class="form-group">
-        <label>文章标题</label>
+        <label for="postTitle">文章标题</label>
         <input type="text" id="postTitle" placeholder="输入文章标题..." maxlength="100">
       </div>
       <textarea id="postContent" style="display:none;"></textarea>
@@ -174,6 +180,7 @@
 
     // EasyMDE
     var _emLoaded=false;
+        function _decorateEditor(){ if(!easyMDE) return; try{ var ta=easyMDE.codemirror.getInputField(); if(ta){ ta.setAttribute('aria-label','文章内容'); ta.setAttribute('placeholder','支持 Markdown 格式的正文'); } var box=document.querySelector('.EasyMDEContainer'); if(box){ box.setAttribute('role','group'); box.setAttribute('aria-label','文章编辑器'); } }catch(e){} }
     function loadEasyMDE(cb){if(_emLoaded){cb();return}if(window.EasyMDE){_emLoaded=true;cb();return}var s=document.createElement('script');s.src='/vendor/easymde/easymde.min.js';s.onload=function(){_emLoaded=true;cb()};s.onerror=function(){var ls=document.getElementById('loadingState');if(ls)ls.style.display='none';var c=document.getElementById('editorContainer');if(c)c.innerHTML='<div style="text-align:center;padding:20px;color:var(--danger);font-size:14px"><i class="fas fa-triangle-exclamation"></i> 编辑器加载失败，请检查网络后刷新页面</div>'};document.head.appendChild(s)}
     function initEditor(){if(!window.EasyMDE){loadEasyMDE(initEditor);return}if(easyMDE)return;easyMDE=new EasyMDE({element:document.getElementById('postContent'),placeholder:'支持 Markdown 格式...\n\n# 标题\n**粗体** *斜体*\n- 列表\n> 引用\n\n```\n代码块\n```',spellChecker:false,autoDownloadFontAwesome:false,status:['lines','words','cursor'],toolbar:['bold','italic','heading','|','quote','unordered-list','ordered-list','|','code','link','image','table','|','preview','side-by-side','|','guide'],minHeight:'280px',maxHeight:'500px',renderingConfig:{codeSyntaxHighlighting:true},previewRender:function(plainText){var html=plainText;try{if(window.marked)html=window.marked.parse(plainText);}catch(e){html=plainText}if(window.DOMPurify){html=DOMPurify.sanitize(html,{ALLOWED_TAGS:['h1','h2','h3','h4','h5','h6','p','br','hr','strong','em','b','i','u','s','del','a','ul','ol','li','blockquote','pre','code','img','table','thead','tbody','tr','th','td','span','div','sub','sup'],ALLOWED_ATTR:['href','title','target','rel','src','alt','width','height','class','id','type','checked','disabled'],ALLOW_DATA_ATTR:false})}else{return '<pre>'+KJ.escapeHtml(plainText)+'</pre>'}return html}})}
 
@@ -222,7 +229,7 @@
     // Auth
     function updateUI(user){
       currentUser=user;
-      if(user){$('#postForm').style.display='';$('#loginPrompt').style.display='none';initEditor()}else{$('#postForm').style.display='none';$('#loginPrompt').style.display=''}
+      if(user){$('#postForm').style.display='';$('#loginPrompt').style.display='none';initEditor();setTimeout(_decorateEditor,200)}else{$('#postForm').style.display='none';$('#loginPrompt').style.display=''}
     }
     if(sb){
       sb.auth.onAuthStateChange(function(event,session){

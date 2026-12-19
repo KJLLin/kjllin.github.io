@@ -44,11 +44,11 @@
       --doc-sidebar-bg: var(--color-bg);
       --doc-sidebar-category: var(--color-text-tertiary);
       --doc-sidebar-link: var(--color-text-secondary);
-      --doc-sidebar-active: var(--ifm-color-primary);
+      --doc-sidebar-active: var(--color-accent-strong);
       --doc-content-text: var(--color-text-secondary);
       --doc-content-heading: var(--color-text-primary);
       --doc-toc-link: var(--color-text-tertiary);
-      --doc-toc-active: var(--ifm-color-primary);
+      --doc-toc-active: var(--color-accent-strong);
       --doc-admonition-note-bg: rgba(0,113,227,0.06);
       --doc-admonition-note-border: #0071e3;
       --doc-admonition-tip-bg: rgba(48,209,88,0.08);
@@ -149,6 +149,8 @@
       transform: rotate(45deg) translateY(-1px);
     }
     .sidebar-category-items {
+      list-style: none;
+      margin: 0; padding: 0;
       overflow: hidden;
       transition: max-height .3s var(--spring-smooth), opacity .2s var(--spring-default);
       max-height: 600px;
@@ -157,6 +159,7 @@
     .sidebar-category.collapsed .sidebar-category-items {
       max-height: 0;
       opacity: 0;
+      pointer-events: none;
     }
 
     /* 侧边栏链接 */
@@ -623,7 +626,7 @@
   <nav class="menu-bar mica" id="menuBar">
     <span class="menu-logo">KJLLin</span>
     <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-    <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+    <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
     <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
     <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
     <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -635,7 +638,7 @@
   </nav>
   <div class="mobile-menu-dropdown mica" id="mobileMenu">
     <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-    <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+    <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
     <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
     <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
     <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -661,7 +664,7 @@
   <nav class="docs-toc" id="toc"></nav>
 </div>
 
-<button class="mobile-sidebar-toggle" id="mobileSidebarBtn" title="目录"><i class="fas fa-list"></i></button>
+<button class="mobile-sidebar-toggle" id="mobileSidebarBtn" title="目录" aria-label="打开文档目录" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-list"></i></button>
 
 <script src="/vendor/supabase.min.js"></script>
   <script src="/common.js"></script>
@@ -729,12 +732,12 @@ function buildSidebar() {
   var html = '';
   sidebarStructure.forEach(function(group) {
     html += '<li class="sidebar-category">';
-    html += '<button class="sidebar-category-title" onclick="toggleCategory(this)">' + group[0] + '</button>';
+    html += '<button type="button" class="sidebar-category-title" aria-expanded="true" onclick="toggleCategory(this)">' + group[0] + '</button>';
     html += '<ul class="sidebar-category-items">';
     group[1].forEach(function(item) {
-      html += '<a class="sidebar-link" data-section="' + item[0] + '" onclick="navigateTo(\'' + item[0] + '\', this)">';
+      html += '<li><a class="sidebar-link" href="#/' + item[0] + '" data-section="' + item[0] + '" onclick="navigateTo(\'' + item[0] + '\', this); return false;">';
       html += '<i class="fas fa-' + item[2] + '" style="width:15px;text-align:center;font-size:12px;opacity:0.6"></i>';
-      html += item[1] + '</a>';
+      html += item[1] + '</a></li>';
     });
     html += '</ul></li>';
   });
@@ -742,17 +745,28 @@ function buildSidebar() {
 }
 
 function toggleCategory(btn) {
-  btn.parentElement.classList.toggle('collapsed');
+  var cat = btn.parentElement;
+  cat.classList.toggle('collapsed');
+  var collapsed = cat.classList.contains('collapsed');
+  btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  var ul = btn.nextElementSibling;
+  if (ul) {
+    try { ul.inert = collapsed; } catch (e) {}
+    if (collapsed) ul.setAttribute('aria-hidden', 'true');
+    else ul.removeAttribute('aria-hidden');
+  }
 }
 
 // ====================== 移动端侧边栏 ======================
 function openMobileSidebar() {
   document.getElementById('sidebar').classList.add('open');
   document.getElementById('sidebarBackdrop').classList.add('open');
+  document.getElementById('mobileSidebarBtn').setAttribute('aria-expanded', 'true');
 }
 function closeMobileSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebarBackdrop').classList.remove('open');
+  document.getElementById('mobileSidebarBtn').setAttribute('aria-expanded', 'false');
 }
 document.getElementById('mobileSidebarBtn').addEventListener('click', function() {
   if (document.getElementById('sidebar').classList.contains('open')) {
@@ -762,6 +776,12 @@ document.getElementById('mobileSidebarBtn').addEventListener('click', function()
   }
 });
 document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('sidebar').classList.contains('open')) {
+    closeMobileSidebar();
+    try { document.getElementById('mobileSidebarBtn').focus(); } catch (e) {}
+  }
+});
 
 // ====================== 文档内容 ======================
 var docs = {
@@ -777,7 +797,7 @@ var docs = {
       + '<h2 id="overview">平台功能一览<a href="#overview" class="anchor-icon">#</a></h2>'
       + '<div class="card-grid">'
       + '<a class="feature-card" href="/game/"><div class="fc-icon"><i class="fas fa-gamepad"></i></div><h4>游戏中心</h4><p>恐龙快跑、2048、贪吃蛇、舒尔特方格、石头剪刀布</p></a>'
-      + '<a class="feature-card" href="/chat"><div class="fc-icon"><i class="fas fa-envelope"></i></div><h4>站内信</h4><p>私密对话，支持在线状态与实时通知</p></a>'
+      + '<a class="feature-card" href="/chat/"><div class="fc-icon"><i class="fas fa-envelope"></i></div><h4>站内信</h4><p>私密对话，支持在线状态与实时通知</p></a>'
       + '<a class="feature-card" href="/cloud/"><div class="fc-icon"><i class="fas fa-cloud"></i></div><h4>资源云盘</h4><p>上传、分享文件，支持批量下载</p></a>'
       + '<a class="feature-card" href="/discuss/"><div class="fc-icon"><i class="fas fa-comments"></i></div><h4>文章广场</h4><p>写文章交流，支持 Markdown 与代码高亮</p></a>'
       + '<a class="feature-card" href="/notifications/"><div class="fc-icon"><i class="fas fa-bell"></i></div><h4>通知中心</h4><p>站内信、点赞、关注动态集中提醒</p></a>'
@@ -1401,6 +1421,14 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>全站可访问性体检：</strong>按钮、图标按钮与输入框都补齐了可读的名称；键盘可以操作顶部菜单、通知筛选、文档目录与站内信会话，Esc 能关闭弹窗、更新提示与手机侧栏并把焦点送回原处。</li>'
+      + '<li><strong>深色模式对比度：</strong>浅色与深色两套主题的强调色文字、三级说明文字、资讯来源与输入框占位提示全部达到 4.5:1；白字蓝底的按钮改用专用强调色，深色下不再发灰。</li>'
+      + '<li><strong>手机点得更准：</strong>返回按钮、主题开关、各类标签、编辑器工具栏与个人主页按钮的点击区域放大到 40px 左右，误触明显减少；Coil 页面也允许自行缩放查看。</li>'
+      + '<li><strong>站内信会话列表：</strong>每行拆成「打开对话」与「更多」两个独立按钮，不再把一个按钮套在另一个里面，读屏和键盘都能分清主操作与菜单。</li>'
+      + '<li><strong>云盘清理与补全：</strong>删掉早已不用的旧分享弹窗（分享统一走站内信分享页），验证码弹窗支持 Esc 关闭，预览 / 下载 / 分享 / 删除按钮带上文件名。</li>'
+      + '<li><strong>分享页与筛选标签：</strong>去掉失效的麦克风图标，配色与文字对比度重新调整；好友选择与通知筛选标签都支持方向键切换。</li>'
+      + '<li><strong>文档中心：</strong>目录分类改成可折叠按钮并同步展开状态，收起的条目不会再被误点；手机端侧栏支持 Esc 关闭。</li>'
+      + '<li><strong>更快更干净：</strong>全站页面预连接数据库域名、补全规范链接，404 页禁止搜索引擎收录；导航里 /chat 统一带斜杠，少一次重定向。</li>'
       + '<li><strong>石头剪刀布邀请修复：</strong>站内信里的对战邀请卡片点开后可以正常接受并进入房间了——加入、出拳、回合重置、离开全部改由服务端校验，同回合不能改拳；房主与房客的就绪状态也会双向同步。</li>'
       + '<li><strong>登录回跳保留参数：</strong>未登录时打开邀请链接或带参数的页面，登录后会回到原地址，不再丢掉 <code>?invite=</code> 等参数。</li>'
       + '<li><strong>图标与细节：</strong>补齐了全站几个因图标子集缺失而显示为空白的小图标（管理后台队列、新纪录提示、贪吃蛇入口）。</li>'

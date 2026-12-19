@@ -12,6 +12,7 @@
   <meta name="description" content="KJLLin 通知中心">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -47,7 +48,7 @@
     .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
     .page-title { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
     .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    #deskNotifBtn.active { background: var(--color-accent); border-color: transparent; color: var(--color-text-on-accent); }
+    #deskNotifBtn.active { background: var(--color-accent-fill); border-color: transparent; color: var(--color-text-on-accent); }
     .btn {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 16px; border-radius: var(--radius-sm);
@@ -75,7 +76,7 @@
     .notif-icon {
       width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
       display: grid; place-items: center; font-size: 15px;
-      background: var(--accent-glow); color: var(--accent);
+      background: var(--accent-glow); color: var(--accent-strong);
     }
     .notif-icon.pm { background: rgba(10,132,255,0.12); color: #0a84ff; }
     .notif-icon.like { background: rgba(255,59,48,0.12); color: var(--danger); }
@@ -85,7 +86,7 @@
     .notif-time { margin-top: 3px; font-size: 12px; color: var(--text-tertiary); }
     .unread-dot {
       width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-      background: var(--accent); box-shadow: 0 0 6px var(--accent-glow);
+      background: var(--accent-fill); box-shadow: 0 0 6px var(--accent-glow);
     }
     .notif-del {
       border: none; background: transparent; color: var(--text-tertiary);
@@ -115,7 +116,7 @@
     @media (max-width: 560px) { .container { padding: 72px 14px 60px; } }
 
     /* ===== 通知中心重构新增 ===== */
-    .head-unread { font-size: 13px; font-weight: 500; color: var(--accent, #0071e3); margin-left: 8px; }
+    .head-unread { font-size: 13px; font-weight: 500; color: var(--accent-strong); margin-left: 8px; }
     .notif-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
     .notif-tab {
       display: inline-flex; align-items: center; gap: 6px;
@@ -125,13 +126,13 @@
       transition: background .18s ease, color .18s ease, border-color .18s ease;
     }
     .notif-tab:hover { background: var(--bg-mica-hover, var(--bg-mica)); }
-    .notif-tab.active { background: var(--accent, #0071e3); color: #fff; border-color: transparent; }
+    .notif-tab.active { background: var(--accent-fill); color: #fff; border-color: transparent; }
     .tab-badge {
       min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
       background: rgba(255,255,255,.25); color: inherit;
       font-size: 11px; line-height: 18px; text-align: center;
     }
-    .notif-tab:not(.active) .tab-badge { background: var(--accent, #0071e3); color: #fff; }
+    .notif-tab:not(.active) .tab-badge { background: var(--accent-fill); color: #fff; }
     .tab-badge:empty { display: none; }
     .notif-day { margin: 14px 0 6px; text-align: center; font-size: 12px; color: var(--text-tertiary); }
     .notif-day span { padding: 2px 10px; border-radius: 999px; background: var(--bg-mica); border: 1px solid var(--color-border); }
@@ -147,7 +148,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -159,7 +160,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -427,6 +428,18 @@
     }
 
     function bindTabs() {
+      $('#notifTabs').addEventListener('keydown', function(e) {
+        if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.notif-tab'));
+        var idx = tabs.indexOf(document.activeElement);
+        if (idx < 0) return;
+        e.preventDefault();
+        var next = e.key === 'ArrowLeft' ? (idx - 1 + tabs.length) % tabs.length
+                 : e.key === 'ArrowRight' ? (idx + 1) % tabs.length
+                 : e.key === 'Home' ? 0 : tabs.length - 1;
+        tabs[next].focus();
+        tabs[next].click();
+      });
       $('#notifTabs').addEventListener('click', function(e) {
         var btn = e.target.closest('.notif-tab');
         if (!btn) return;

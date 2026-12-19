@@ -10,6 +10,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -20,7 +21,7 @@
 <style>
     .container{max-width:520px;margin:0 auto;padding:80px 16px 40px}
     .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--color-text-tertiary);text-decoration:none;font-size:13px;margin-bottom:24px;transition:color var(--transition-fast)}
-    .back-link:hover{color:var(--color-accent)}
+    .back-link:hover{color:var(--color-accent-strong)}
     .page-header{text-align:center;margin-bottom:28px;animation:fadeUp 0.6s var(--ease-out) forwards}
     .page-header .icon{font-size:44px;margin-bottom:8px;display:block}
     .page-header h1{font-size:24px;font-weight:700;color:var(--color-text-primary)}
@@ -33,11 +34,11 @@
     .avatar-large{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--color-accent),var(--color-accent-light));color:var(--color-text-on-accent);display:grid;place-items:center;font-size:36px;font-weight:700;box-shadow:0 6px 20px var(--color-accent-glow);overflow:hidden;position:relative;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
     .avatar-pick:hover .avatar-large{transform:scale(1.04);box-shadow:0 10px 26px var(--color-accent-glow)}
     .avatar-pick:active .avatar-large{transform:scale(.97)}
-    .avatar-pick .badge{position:absolute;right:-1px;bottom:-1px;width:28px;height:28px;border-radius:50%;background:var(--color-accent);color:#fff;display:grid;place-items:center;font-size:12px;border:2.5px solid var(--color-bg);box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
+    .avatar-pick .badge{position:absolute;right:-1px;bottom:-1px;width:28px;height:28px;border-radius:50%;background:var(--color-accent-fill);color:#fff;display:grid;place-items:center;font-size:12px;border:2.5px solid var(--color-bg);box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
     .avatar-pick.is-busy .badge i{animation:kjSpin 1s linear infinite}
     @keyframes kjSpin{to{transform:rotate(360deg)}}
     .avatar-actions{display:flex;gap:16px;margin-top:2px}
-    .avatar-actions button{background:none;border:none;padding:2px 0;font-family:inherit;font-size:12px;color:var(--color-accent);cursor:pointer}
+    .avatar-actions button{background:none;border:none;padding:2px 0;font-family:inherit;font-size:12px;color:var(--color-accent-strong);cursor:pointer}
     .avatar-actions button.danger{color:#ff453a}
     .avatar-hint{font-size:12px;color:var(--color-text-tertiary);margin-top:8px;text-align:center;line-height:1.5}
 
@@ -71,7 +72,7 @@
     .cover-btn{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--color-border);
       background:transparent;color:var(--color-text-primary);font-family:inherit;font-size:13px;font-weight:500;
       cursor:pointer;transition:background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast),transform var(--duration-instant) var(--spring-default)}
-    .cover-btn:hover{border-color:var(--color-accent);color:var(--color-accent)}
+    .cover-btn:hover{border-color:var(--color-accent);color:var(--color-accent-strong)}
     .cover-btn:active{transform:scale(.96)}
     @media(max-width:520px){.cover-thumb{width:76px;height:46px}.cover-row{gap:12px}}
 
@@ -79,10 +80,12 @@
     .info-row .label{color:var(--color-text-secondary)}
     .info-row .value{font-family:var(--font-mono);font-size:13px;color:var(--color-text-primary)}
 
-    .btn-save{width:100%;padding:11px 24px;border:none;border-radius:var(--radius-full);background:var(--color-accent);color:var(--color-text-on-accent);font-size:14px;font-weight:600;cursor:pointer;transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default);display:inline-flex;align-items:center;justify-content:center;gap:6px}
-    .btn-save:hover:not(:disabled){background:var(--color-accent-hover);transform:translateY(-1px);box-shadow:0 4px 12px var(--color-accent-glow)}
+    .btn-save{width:100%;padding:11px 24px;border:none;border-radius:var(--radius-full);background:var(--color-accent-fill);color:var(--color-text-on-accent);font-size:14px;font-weight:600;cursor:pointer;transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn-save:hover:not(:disabled){background:var(--color-accent-fill-hover);transform:translateY(-1px);box-shadow:0 4px 12px var(--color-accent-glow)}
     .btn-save:active:not(:disabled){transform:scale(0.96);transition:transform var(--duration-instant) var(--spring-default)}
     .btn-save:disabled{opacity:0.5;cursor:not-allowed}
+
+    @media(pointer:coarse){#avatarRemove{padding:8px 4px}}
 
     @media(max-width:520px){.card-glass-form{padding:24px 20px}.container{padding:72px 12px calc(28px + env(safe-area-inset-bottom, 0px))}.page-header h1{font-size:20px}.page-header .icon{font-size:36px}.avatar-large{width:64px;height:64px;font-size:28px}.info-row .value{font-size:11px;word-break:break-all}}
   </style>
@@ -94,7 +97,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -106,7 +109,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -116,7 +119,7 @@
 
   <div class="container">
     <nav aria-label="breadcrumb" style="margin-bottom:12px">
-      <a href="/settings/" style="color:var(--color-accent);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
+      <a href="/settings/" style="color:var(--color-accent-strong);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
       <span style="color:var(--color-text-tertiary);font-size:13px;margin:0 6px">›</span>
       <span style="color:var(--color-text-secondary);font-size:13px">个人资料</span>
     </nav>
@@ -141,8 +144,8 @@
           </div>
           <div class="avatar-hint" id="avatarHint">点按头像更换 · 支持 JPG / PNG / WebP · 自动裁成方形</div>
         </div>
-        <div class="form-group"><label>昵称</label><input type="text" id="nickInput" placeholder="设置你的昵称" maxlength="20"><div class="form-feedback" id="nickFeedback"></div><div class="form-hint">1-20 个字符，支持中英文和数字</div></div>
-        <div class="form-group"><label>邮箱</label><input type="email" id="emailShow" disabled><div class="form-hint">邮箱不可修改，如需更换请联系管理员</div></div>
+        <div class="form-group"><label for="nickInput">昵称</label><input type="text" id="nickInput" placeholder="设置你的昵称" maxlength="20"><div class="form-feedback" id="nickFeedback"></div><div class="form-hint">1-20 个字符，支持中英文和数字</div></div>
+        <div class="form-group"><label for="emailShow">邮箱</label><input type="email" id="emailShow" disabled><div class="form-hint">邮箱不可修改，如需更换请联系管理员</div></div>
         <button class="btn-save" id="saveBtn"><i class="fas fa-save"></i> 保存修改</button>
       </div>
 
@@ -164,7 +167,7 @@
         <div class="info-row"><span class="label">注册时间</span><span class="value" id="infoCreated">--</span></div>
         <div class="info-row"><span class="label">邮箱验证</span><span class="value" id="infoVerified">--</span></div>
         <div class="info-row"><span class="label">主页链接</span><span class="value" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-          <a href="#" id="profileLink" target="_blank" rel="noopener" style="color:var(--color-accent);text-decoration:none;font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">/u/?id=…</a>
+          <a href="#" id="profileLink" target="_blank" rel="noopener" style="color:var(--color-accent-strong);text-decoration:none;font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">/u/?id=…</a>
           <button type="button" id="copyLinkBtn" style="border:1px solid var(--color-border);background:transparent;color:var(--color-text-secondary);border-radius:999px;padding:2px 10px;font-size:11px;font-family:inherit;cursor:pointer">复制</button>
         </span></div>
       </div>

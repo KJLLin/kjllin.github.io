@@ -172,7 +172,7 @@
     .auth-area .user-info {
       display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-secondary);
     }
-    .auth-area .user-info .nick { font-weight: 600; color: var(--accent); }
+    .auth-area .user-info .nick { font-weight: 600; color: var(--accent-strong); }
     .auth-btns { display: flex; gap: 8px; align-items: center; }
 
     /* ====================== 工具栏（搜索 / 只看关注） ====================== */
@@ -207,9 +207,9 @@
       color: var(--text-secondary); cursor: pointer; font-family: inherit;
       transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast); white-space: nowrap;
     }
-    .filter-chip:hover { border-color: var(--border-mica-hover); color: var(--accent); }
+    .filter-chip:hover { border-color: var(--border-mica-hover); color: var(--accent-strong); }
     .filter-chip:active { transform: scale(0.95); transition: transform var(--duration-instant) var(--spring-default); }
-    .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-chip.active { background: var(--accent-fill); border-color: var(--accent); color: #fff; }
     .saved-chip { text-decoration: none; }
     .saved-chip i { color: #ff9f0a; }
     .saved-chip:hover { border-color: rgba(255, 159, 10, .45); color: #ff9f0a; }
@@ -228,9 +228,9 @@
       cursor: pointer; font-family: inherit; transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
       display: inline-flex; align-items: center; gap: 6px;
     }
-    .sort-tab:hover { color: var(--accent); }
+    .sort-tab:hover { color: var(--accent-strong); }
     .sort-tab:active { transform: scale(0.96); transition: transform var(--duration-instant) var(--spring-default); }
-    .sort-tab.active { background: var(--color-bg); color: var(--accent); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .sort-tab.active { background: var(--color-bg); color: var(--accent-strong); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     /* 未登录提示：轻量横条，不占视觉重心（文章本身仍可浏览） */
     .login-prompt {
       display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -241,14 +241,14 @@
     .login-prompt .icon {
       font-size: 15px; width: 32px; height: 32px; flex-shrink: 0;
       display: grid; place-items: center; border-radius: 50%;
-      background: var(--accent-glow); color: var(--accent);
+      background: var(--accent-glow); color: var(--accent-strong);
     }
     .login-prompt .text { font-size: 13.5px; color: var(--text-secondary); flex: 1; min-width: 140px; margin: 0; }
     .login-prompt .hint { font-size: 13px; color: var(--text-tertiary); margin: 0; }
     .login-prompt .hint a {
       display: inline-flex; align-items: center;
       padding: 6px 14px; border-radius: 999px;
-      background: var(--accent); color: #fff !important;
+      background: var(--accent-fill); color: #fff !important;
       text-decoration: none; font-weight: 600; font-size: 12.5px;
       transition: background var(--transition-fast), transform var(--duration-instant);
     }
@@ -261,7 +261,7 @@
       transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default);
     }
     .btn-primary {
-      background: var(--accent); color: #fff;
+      background: var(--accent-fill); color: #fff;
     }
     .btn-primary:hover { background: var(--accent-light); }
     .btn-primary:active { transform: scale(0.96); }
@@ -269,7 +269,7 @@
       background: var(--bg-mica); color: var(--text-secondary);
       border: 1px solid var(--border-mica);
     }
-    .btn-secondary:hover { border-color: var(--border-mica-hover); color: var(--accent); }
+    .btn-secondary:hover { border-color: var(--border-mica-hover); color: var(--accent-strong); }
     .btn-danger {
       background: transparent; color: var(--danger); font-size: 12px;
       padding: 4px 10px; border: 1px solid transparent;
@@ -332,14 +332,14 @@
       cursor: pointer; font-size: 13px; text-decoration: none;
       transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
     }
-    .post-card .del-btn:hover { background: var(--accent-glow); color: var(--accent); }
+    .post-card .del-btn:hover { background: var(--accent-glow); color: var(--accent-strong); }
     .post-card .del-btn.del-post-btn:hover { background: var(--color-danger-bg); color: var(--color-danger); }
     .post-card .del-btn:active { transform: scale(0.88); transition: transform var(--duration-instant) var(--spring-default); }
     .post-card .post-footer {
       font-size: 12px; color: var(--text-tertiary); margin-top: 14px;
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .post-card .post-footer .author { font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 6px; }
+    .post-card .post-footer .author { font-weight: 600; color: var(--accent-strong); display: inline-flex; align-items: center; gap: 6px; }
     .post-card .post-footer .author .author-av { flex-shrink: 0; }
     .post-card .post-excerpt { display: block; margin: 2px 0 8px; font-size: 13px; line-height: 1.65;
       color: var(--text-secondary); text-decoration: none;
@@ -377,7 +377,7 @@
     .post-empty .retry-btn {
       display: block; margin: 14px auto 0; padding: 8px 18px; border-radius: 999px;
       border: 1px solid var(--border-mica); background: transparent;
-      color: var(--accent); font-size: 13px; cursor: pointer; font-family: inherit;
+      color: var(--accent-strong); font-size: 13px; cursor: pointer; font-family: inherit;
       transition: background var(--transition-fast), border-color var(--transition-fast);
     }
     .post-empty .retry-btn:hover { background: var(--accent-glow); border-color: var(--accent); }
@@ -389,7 +389,7 @@
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 11px; padding: 3px 12px; border-radius: var(--radius-full);
       border: 1px solid var(--border-mica-hover); background: transparent;
-      color: var(--accent); cursor: pointer; font-family: inherit; line-height: 1.5;
+      color: var(--accent-strong); cursor: pointer; font-family: inherit; line-height: 1.5;
       transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast); white-space: nowrap;
     }
     .follow-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
@@ -443,7 +443,7 @@
     .copy-btn.copied { color: var(--color-success); border-color: var(--color-success-bg); }
     .post-card .post-content ul,
     .post-card .post-content ol { padding-left: 20px; margin: 6px 0; }
-    .post-card .post-content a { color: var(--accent); }
+    .post-card .post-content a { color: var(--accent-strong); }
     .post-card .post-content blockquote {
       border-left: 3px solid var(--accent); padding-left: 12px;
       margin: 8px 0; color: var(--text-tertiary);
@@ -456,7 +456,7 @@
     .post-card .post-content td {
       border: 1px solid var(--border-mica); padding: 8px 12px; text-align: left;
     }
-    .post-card .post-content th { background: var(--accent-glow); color: var(--accent); font-weight: 600; }
+    .post-card .post-content th { background: var(--accent-glow); color: var(--accent-strong); font-weight: 600; }
     .post-empty {
       text-align: center; padding: 48px 20px; color: var(--text-tertiary);
       font-size: 15px; animation: fadeUp 0.5s var(--win-ease) 0.1s both;
@@ -475,12 +475,12 @@
       font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center;
       transition: transform 80ms cubic-bezier(0.23,0.01,0,1), background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
     }
-    .page-btn:hover:not(:disabled):not(.active) { background: var(--bg-mica-hover); color: var(--accent); }
+    .page-btn:hover:not(:disabled):not(.active) { background: var(--bg-mica-hover); color: var(--accent-strong); }
     .page-btn:active:not(:disabled) { transform: scale(0.92); }
     .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     /* 当前页：accent 实底（Apple segmented 高亮范式） */
     .page-btn.active {
-      background: var(--accent); color: #fff; font-weight: 600;
+      background: var(--accent-fill); color: #fff; font-weight: 600;
       box-shadow: 0 2px 8px var(--accent-glow); cursor: default;
     }
     .page-btn.nav-btn { padding: 0 10px; }
@@ -595,7 +595,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -607,7 +607,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>

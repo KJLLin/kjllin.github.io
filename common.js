@@ -668,7 +668,7 @@
       'background:rgba(120,120,128,.12);color:var(--color-text-primary);font-family:inherit;',
       'font-size:13px;font-weight:500;cursor:pointer;transition:background .18s,transform .18s var(--ease-out-strong,ease)}',
       '.kj-cv-btn:active{transform:scale(.96)}',
-      '.kj-cv-btn.primary{border-color:transparent;background:var(--color-accent,#0a84ff);color:#fff;font-weight:600}',
+      '.kj-cv-btn.primary{border-color:transparent;background:var(--color-accent-fill);color:#fff;font-weight:600}',
       '.kj-cv-btn:disabled{opacity:.55;cursor:default}',
       '@media (pointer:coarse){',
       '.kj-cv-btn{min-height:44px;padding:0 18px}',
@@ -979,6 +979,9 @@
     if (existing) existing.remove();
     var t = document.createElement('div');
     t.className = 'kj-toast';
+    t.setAttribute('role', 'status');
+    t.setAttribute('aria-live', 'polite');
+    t.setAttribute('aria-atomic', 'true');
     t.textContent = msg;
     document.body.appendChild(t);
     setTimeout(function() { t.remove(); }, duration || 2500);
@@ -1448,15 +1451,35 @@
     var menu = document.querySelector(menuSelector);
     if (!hamburger || !menu) return;
 
+    if (!hamburger.getAttribute('aria-label')) hamburger.setAttribute('aria-label', '菜单');
+    if (menu.id) hamburger.setAttribute('aria-controls', menu.id);
+    hamburger.setAttribute('aria-expanded', menu.classList.contains('open') ? 'true' : 'false');
+
+    function setOpen(open) {
+      menu.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
     hamburger.addEventListener('click', function(e) {
       e.stopPropagation();
-      menu.classList.toggle('open');
+      setOpen(!menu.classList.contains('open'));
     });
 
     document.addEventListener('click', function(e) {
       if (!hamburger.contains(e.target) && !menu.contains(e.target)) {
-        menu.classList.remove('open');
+        setOpen(false);
       }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        setOpen(false);
+        try { hamburger.focus(); } catch (err) {}
+      }
+    });
+
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 980 && menu.classList.contains('open')) setOpen(false);
     });
   }
 
@@ -1599,13 +1622,13 @@
       '.kj-rel-list li{position:relative;padding-left:20px;margin-bottom:9px;font-size:13.5px;line-height:1.65;',
       'color:var(--color-text-secondary,#3a3a3c)}',
       '.kj-rel-list li::before{content:"";position:absolute;left:6px;top:9px;width:5px;height:5px;border-radius:50%;',
-      'background:var(--color-accent,#0071e3);opacity:.75}',
-      '.kj-rel-btn{width:100%;padding:13px;border:none;border-radius:14px;background:var(--color-accent,#0071e3);',
+      'background:var(--color-accent-fill);opacity:.75}',
+      '.kj-rel-btn{width:100%;padding:13px;border:none;border-radius:14px;background:var(--color-accent-fill);',
       'color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .12s ease}',
       '.kj-rel-btn:active{transform:scale(.97)}',
       '.kj-rel-link{display:block;width:100%;margin-top:10px;padding:6px;background:none;border:none;',
       'color:var(--color-text-tertiary,#86868b);font-size:12.5px;font-family:inherit;cursor:pointer;text-decoration:none;text-align:center}',
-      '.kj-rel-link:hover{color:var(--color-accent,#0071e3)}'
+      '.kj-rel-link:hover{color:var(--color-accent-strong)}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -1643,11 +1666,39 @@
     document.body.insertAdjacentHTML('beforeend', html);
 
     var ov = document.getElementById('kjReleaseModal');
-    ov.addEventListener('click', function (e) { if (e.target === ov) closeReleaseModal(rel); });
-    document.getElementById('kjRelOk').addEventListener('click', function () { closeReleaseModal(rel); });
-    document.addEventListener('keydown', function esc(e) {
-      if (e.key === 'Escape') { closeReleaseModal(rel); document.removeEventListener('keydown', esc); }
-    });
+    var card = ov.querySelector('.kj-rel-card');
+    var okBtn = document.getElementById('kjRelOk');
+    var logLink = ov.querySelector('.kj-rel-link');
+    var prevFocus = document.activeElement;
+
+    function markSeen() {
+      if (rel && rel.version) {
+        try { localStorage.setItem(RELEASE_SEEN_KEY, rel.version); } catch (e) {}
+      }
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { closeAll(); return; }
+      if (e.key !== 'Tab' || !card) return;
+      var items = Array.prototype.filter.call(
+        card.querySelectorAll('button, a[href]'),
+        function (el) { return !el.disabled && el.offsetParent !== null; }
+      );
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    function closeAll() {
+      document.removeEventListener('keydown', onKey);
+      closeReleaseModal(rel);
+      try { if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    document.addEventListener('keydown', onKey);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeAll(); });
+    okBtn.addEventListener('click', closeAll);
+    if (logLink) logLink.addEventListener('click', markSeen);
+    try { okBtn.focus({ preventScroll: true }); } catch (e) {}
   }
 
   /**
@@ -2028,7 +2079,7 @@
       if (userTag) {
         userTag.style.display = '';
         var currentPath = encodeURIComponent(global.location.pathname + global.location.search);
-        userTag.innerHTML = '<a href="/login/?redirect=' + currentPath + '" class="menu-item" style="color:var(--color-accent);font-weight:600"><i class="fas fa-key"></i> 登录</a>';
+        userTag.innerHTML = '<a href="/login/?redirect=' + currentPath + '" class="menu-item" style="color:var(--color-accent-strong);font-weight:600"><i class="fas fa-key"></i> 登录</a>';
       }
     }
 

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
+  <meta name="robots" content="noindex">
   <title>404 页面未找到 · KJLLin</title>
   <meta name="description" content="页面未找到 - KJLLin 个人网站">
   <style>
@@ -64,16 +65,16 @@
     .card-glass .suggest-links a{
       display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
       border-radius:var(--radius-full);font-size:14px;font-weight:500;
-      text-decoration:none;color:var(--color-accent);
+      text-decoration:none;color:var(--color-accent-strong);
       background:var(--color-accent-glow);
       transition: background var(--transition-fast), color var(--transition-fast),
                   transform 320ms var(--spring-release), box-shadow 240ms var(--spring-default);
     }
-    .card-glass .suggest-links a:hover{background:var(--color-accent);color:var(--color-text-on-accent);transform:translateY(-2px);box-shadow:0 8px 20px var(--color-accent-glow)}
+    .card-glass .suggest-links a:hover{background:var(--color-accent-fill);color:var(--color-text-on-accent);transform:translateY(-2px);box-shadow:0 8px 20px var(--color-accent-glow)}
     .card-glass .suggest-links a:active{transform:scale(.96);transition:transform 90ms var(--spring-press)}
 
     .footer-note{text-align:center;margin-top:26px;font-size:13px;color:var(--color-text-tertiary);animation:fadeUp .55s var(--spring-default) .24s both}
-    .footer-note a{color:var(--color-accent);text-decoration:none}
+    .footer-note a{color:var(--color-accent-strong);text-decoration:none}
     .footer-note a:hover{text-decoration:underline}
 
     @media(max-width:520px){
@@ -93,7 +94,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -105,7 +106,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -123,7 +124,7 @@
       <div class="suggest-title">试试这些页面</div>
       <div class="suggest-links">
         <a href="/"><i class="fas fa-home"></i> 返回首页</a>
-        <a href="/chat"><i class="fas fa-envelope"></i> 站内信</a>
+        <a href="/chat/"><i class="fas fa-envelope"></i> 站内信</a>
         <a href="/game/"><i class="fas fa-gamepad"></i> 游戏中心</a>
       </div>
     </div>

@@ -10,6 +10,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -20,7 +21,7 @@
   <style>
     .container{max-width:520px;margin:0 auto;padding:80px 16px 40px}
     .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--color-text-tertiary);text-decoration:none;font-size:13px;margin-bottom:24px;transition:color var(--transition-fast)}
-    .back-link:hover{color:var(--color-accent)}
+    .back-link:hover{color:var(--color-accent-strong)}
     .page-header{text-align:center;margin-bottom:28px;animation:fadeUp 0.6s var(--ease-out) forwards}
     .page-header .icon{font-size:44px;margin-bottom:8px;display:block}
     .page-header h1{font-size:24px;font-weight:700;color:var(--color-text-primary)}
@@ -39,14 +40,14 @@
       cursor:pointer;padding:6px;font-size:14px;line-height:1;
       transition:color var(--transition-fast);
     }
-    .pw-wrap .pw-toggle:hover{color:var(--color-accent)}
+    .pw-wrap .pw-toggle:hover{color:var(--color-accent-strong)}
     .form-hint{font-size:12px;color:var(--color-text-tertiary);margin-top:6px}
     /* ── 密码强度指示器 ── */
     .pw-strength-bar{height:4px;border-radius:2px;margin-top:8px;background:var(--color-border);overflow:hidden}
     .pw-strength-fill{height:100%;border-radius:2px;width:0;transition:width 0.3s var(--spring-default), background 0.3s var(--spring-default)}
     .pw-strength-fill.weak{width:25%;background:var(--color-danger)}
     .pw-strength-fill.fair{width:50%;background:var(--color-warning)}
-    .pw-strength-fill.good{width:75%;background:var(--color-accent)}
+    .pw-strength-fill.good{width:75%;background:var(--color-accent-fill)}
     .pw-strength-fill.strong{width:100%;background:var(--color-success)}
     .pw-strength-text{font-size:11px;font-weight:500;margin-top:4px;transition:color 0.3s}
     .pw-rules{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
@@ -56,12 +57,12 @@
     .pw-rule.opt{opacity:.75}
     .pw-rule i{font-size:10px;opacity:0.4}
     .form-actions{margin-top:28px;display:flex;gap:12px}
-    .btn-submit{padding:10px 28px;border:none;border-radius:var(--radius-full);background:var(--color-accent);color:var(--color-text-on-accent);font-size:14px;font-weight:600;cursor:pointer;transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default)}
-    .btn-submit:hover:not(:disabled){background:var(--color-accent-hover);transform:translateY(-1px);box-shadow:0 4px 12px var(--color-accent-glow)}
+    .btn-submit{padding:10px 28px;border:none;border-radius:var(--radius-full);background:var(--color-accent-fill);color:var(--color-text-on-accent);font-size:14px;font-weight:600;cursor:pointer;transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--duration-instant) var(--spring-default)}
+    .btn-submit:hover:not(:disabled){background:var(--color-accent-fill-hover);transform:translateY(-1px);box-shadow:0 4px 12px var(--color-accent-glow)}
     .btn-submit:active:not(:disabled){transform:scale(0.96);transition:transform var(--duration-instant) var(--spring-default)}
     .btn-submit:disabled{opacity:0.5;cursor:not-allowed}
     .btn-cancel{padding:10px 28px;border:1px solid var(--color-border);border-radius:var(--radius-full);background:transparent;color:var(--color-text-secondary);font-size:14px;cursor:pointer;text-decoration:none;text-align:center;transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast)}
-    .btn-cancel:hover{border-color:var(--color-accent);color:var(--color-accent)}
+    .btn-cancel:hover{border-color:var(--color-accent);color:var(--color-accent-strong)}
     .btn-cancel:active{transform:scale(0.96);transition:transform var(--duration-instant) var(--spring-default)}
 
     @media(max-width:520px){.card-glass-form{padding:24px 20px}.container{padding:72px 12px calc(28px + env(safe-area-inset-bottom, 0px))}.page-header h1{font-size:20px}.page-header .icon{font-size:36px}.form-actions{flex-direction:column}.btn-submit,.btn-cancel{width:100%;text-align:center}}
@@ -74,7 +75,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -86,7 +87,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -96,7 +97,7 @@
 
   <div class="container">
     <nav aria-label="breadcrumb" style="margin-bottom:12px">
-      <a href="/settings/" style="color:var(--color-accent);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
+      <a href="/settings/" style="color:var(--color-accent-strong);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
       <span style="color:var(--color-text-tertiary);font-size:13px;margin:0 6px">›</span>
       <span style="color:var(--color-text-secondary);font-size:13px">修改密码</span>
     </nav>
@@ -108,7 +109,7 @@
     <div id="formContent" style="display:none">
       <div class="card-glass-form">
         <h2><i class="fas fa-lock"></i> 修改登录密码</h2>
-        <div class="form-group" id="curGroup"><label>当前密码</label><div class="pw-wrap"><input type="password" id="currentPassword" placeholder="输入当前密码" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="currentPassword" aria-label="显示密码" title="显示/隐藏密码"><i class="fas fa-eye"></i></button></div><div class="form-hint"><a href="javascript:void(0)" id="forgotPwd" style="color:var(--color-accent);text-decoration:none">忘记当前密码？发送重置邮件</a></div></div>
+        <div class="form-group" id="curGroup"><label>当前密码</label><div class="pw-wrap"><input type="password" id="currentPassword" placeholder="输入当前密码" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="currentPassword" aria-label="显示密码" title="显示/隐藏密码"><i class="fas fa-eye"></i></button></div><div class="form-hint"><a href="javascript:void(0)" id="forgotPwd" style="color:var(--color-accent-strong);text-decoration:none">忘记当前密码？发送重置邮件</a></div></div>
         <div class="form-group"><label>新密码</label><div class="pw-wrap"><input type="password" id="newPassword" placeholder="至少 8 位，含字母与数字" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="newPassword" aria-label="显示密码" title="显示/隐藏密码"><i class="fas fa-eye"></i></button></div>
           <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
           <div class="pw-strength-text" id="pwStrengthText"></div>

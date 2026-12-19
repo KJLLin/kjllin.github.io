@@ -10,6 +10,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -20,9 +21,9 @@
 <style>
     .container{max-width:580px;margin:0 auto;padding:80px 16px calc(40px + env(safe-area-inset-bottom, 0px))}
     .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--color-text-tertiary);text-decoration:none;font-size:13px;margin-bottom:24px;transition:color var(--transition-fast)}
-    .back-link:hover{color:var(--color-accent)}
+    .back-link:hover{color:var(--color-accent-strong)}
     .page-header{text-align:center;margin-bottom:28px;animation:appleFadeUp 0.6s var(--spring-default) forwards}
-    .page-header .icon{font-size:44px;margin-bottom:8px;display:block;color:var(--color-accent)}
+    .page-header .icon{font-size:44px;margin-bottom:8px;display:block;color:var(--color-accent-strong)}
     .page-header h1{font-size:24px;font-weight:700;color:var(--color-text-primary)}
 
     .card{background:var(--color-bg-glass);background-image:var(--iridescent);backdrop-filter:var(--blur-card);-webkit-backdrop-filter:var(--blur-card);border:1px solid var(--color-border);border-top:1px solid var(--color-border-glass);border-radius:var(--radius-lg);box-shadow:var(--glass-shadow);padding:28px;margin-bottom:16px;animation:appleFadeUp 0.6s var(--spring-default) 0.08s both}
@@ -31,18 +32,18 @@
     .card p:last-child{margin-bottom:0}
 
     .about-logo{text-align:center;margin-bottom:20px}
-    .about-logo-text{font-size:48px;font-weight:800;color:var(--color-accent);letter-spacing:-1px}
+    .about-logo-text{font-size:48px;font-weight:800;color:var(--color-accent-strong);letter-spacing:-1px}
     .about-version{font-size:13px;color:var(--color-text-tertiary);margin-top:4px}
 
     .rel-list{list-style:none;padding:0;margin:0}
     .rel-list li{position:relative;padding:6px 0 6px 18px;font-size:13.5px;color:var(--color-text-secondary);line-height:1.7}
-    .rel-list li::before{content:'';position:absolute;left:3px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--color-accent);opacity:.6}
+    .rel-list li::before{content:'';position:absolute;left:3px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--color-accent-fill);opacity:.6}
     .rel-list li + li{border-top:1px dashed var(--color-border)}
 
     .link-list{list-style:none;padding:0;margin:0}
     .link-list li{margin-bottom:8px}
     .link-list li:last-child{margin-bottom:0}
-    .link-list a{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);color:var(--color-accent);text-decoration:none;font-size:14px;transition: color var(--transition-fast), background var(--transition-fast)}
+    .link-list a{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);color:var(--color-accent-strong);text-decoration:none;font-size:14px;transition: color var(--transition-fast), background var(--transition-fast)}
     .link-list a:hover{background:var(--color-accent-glow)}
     .link-list a:active{transform:scale(0.98);transition:transform var(--duration-instant) var(--spring-default)}
     .link-list a i{width:20px;text-align:center}
@@ -62,7 +63,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -74,7 +75,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -84,7 +85,7 @@
 
   <div class="container">
     <nav aria-label="breadcrumb" style="margin-bottom:12px">
-      <a href="/settings/" style="color:var(--color-accent);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
+      <a href="/settings/" style="color:var(--color-accent-strong);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
       <span style="color:var(--color-text-tertiary);font-size:13px;margin:0 6px">›</span>
       <span style="color:var(--color-text-secondary);font-size:13px">关于</span>
     </nav>

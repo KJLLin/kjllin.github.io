@@ -11,10 +11,13 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <title>我的收藏 · KJLLin</title>
 
-  <style>
+  
+  <link rel="canonical" href="https://kjllin.dpdns.org/discuss/saved/">
+<style>
     :root {
       --accent: var(--color-accent);
       --accent-glow: var(--color-accent-glow);
@@ -44,7 +47,7 @@
       margin-bottom: 12px; padding: 4px 10px 4px 0; border-radius: 8px;
       transition: color .18s ease;
     }
-    .back-link:hover { color: var(--accent); }
+    .back-link:hover { color: var(--accent-strong); }
     .page-title {
       font-size: 27px; font-weight: 700; letter-spacing: -.02em;
       display: flex; align-items: center; gap: 10px;
@@ -70,7 +73,7 @@
       color: var(--text-primary); text-decoration: none; padding-right: 40px;
       overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     }
-    .bm-title:hover { color: var(--accent); }
+    .bm-title:hover { color: var(--accent-strong); }
     .bm-excerpt {
       font-size: 13px; line-height: 1.65; color: var(--text-secondary);
       margin-top: 6px;
@@ -105,7 +108,7 @@
     .state .btn {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 9px 20px; border-radius: 999px; text-decoration: none;
-      background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+      background: var(--accent-fill); color: #fff; font-size: 13px; font-weight: 600;
     }
 
     .more {
@@ -115,7 +118,7 @@
       font-family: inherit; font-size: 13px; cursor: pointer;
       transition: background .16s ease, color .16s ease;
     }
-    .more:hover { background: var(--bg-mica-hover); color: var(--accent); }
+    .more:hover { background: var(--bg-mica-hover); color: var(--accent-strong); }
     .more:disabled { opacity: .6; cursor: default; }
 
     .skel { height: 92px; border-radius: var(--radius-lg); background: var(--bg-mica);
@@ -136,7 +139,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -148,7 +151,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item active"><i class="fas fa-book-open"></i> 文章广场</a>

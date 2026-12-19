@@ -7,16 +7,18 @@
   <meta name="theme-color" content="#f5f5f7">
   <meta name="description" content="KJLLin 网络诊断 — 逐项检查本站、Supabase 认证与数据服务、人机验证的连通性">
   <title>网络诊断 · KJLLin</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  
+  <link rel="canonical" href="https://kjllin.dpdns.org/status/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
     * { box-sizing: border-box; }
     :root {
-      --s-bg: #f5f5f7; --s-fg: #1d1d1f; --s-sub: #86868b;
+      --s-bg: #f5f5f7; --s-fg: #1d1d1f; --s-sub: #6b6b74;
       --s-card: rgba(255,255,255,.72); --s-card-border: rgba(0,0,0,.06);
       --s-line: rgba(0,0,0,.05); --s-shadow: 0 4px 18px rgba(0,0,0,.05);
       --s-btn: #fff; --s-btn-border: rgba(0,0,0,.08);
       --s-pre: rgba(0,0,0,.045); --s-pre-fg: #3a3a3c;
-      --s-accent: #0071e3;
+      --s-accent: #005ec4; --s-accent-fill: #0071e3;
     }
     html[data-theme="dark"] {
       --s-bg: #0a0a0c; --s-fg: #f5f5f7; --s-sub: #98989d;
@@ -24,7 +26,7 @@
       --s-line: rgba(255,255,255,.07); --s-shadow: 0 4px 18px rgba(0,0,0,.4);
       --s-btn: #1c1c1e; --s-btn-border: rgba(255,255,255,.1);
       --s-pre: rgba(255,255,255,.06); --s-pre-fg: #c7c7cc;
-      --s-accent: #0a84ff;
+      --s-accent: #6fb3ff; --s-accent-fill: #0b6bcb;
     }
     body {
       margin: 0; min-height: 100vh; padding: 28px 16px 60px;
@@ -71,7 +73,7 @@
       transition: transform .12s ease, background .18s ease;
     }
     button:active, a.btn:active { transform: scale(.97); }
-    button.primary { background: var(--s-accent); border-color: transparent; color: #fff; }
+    button.primary { background: var(--s-accent-fill); border-color: transparent; color: #fff; }
     pre {
       margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--s-pre);
       font-size: 11.5px; line-height: 1.6; color: var(--s-pre-fg); overflow-x: auto;

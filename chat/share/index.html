@@ -11,10 +11,13 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <title>选择聊天 · KJLLin</title>
 
-  <style>
+  
+  <link rel="canonical" href="https://kjllin.dpdns.org/chat/share/">
+<style>
     /* ==========================================================================
        微信「选择聊天」同款：选人页 + 底部发送面板
        配色跟随微信：底色 #EDEDED，勾选/主按钮 #07C160
@@ -23,12 +26,13 @@
       --wx-bg: #ededed;
       --wx-panel: #ffffff;
       --wx-text: #1a1a1a;
-      --wx-sub: #8a8a8a;
+      --wx-sub: #5c5c63;
       --wx-line: rgba(0, 0, 0, .09);
-      --wx-green: #07c160;
-      --wx-green-dim: #a8ddbe;
+      --wx-green: #067a3d;
+      --wx-green-dim: #e3e3e8;
       --wx-field: #ededed;
       --wx-danger: #fa5151;
+      --wx-green-text: #067a3d;
       --wx-sheet: #f2f2f2;
       --wx-tap: rgba(0, 0, 0, .045);
     }
@@ -36,9 +40,10 @@
       --wx-bg: #111112;
       --wx-panel: #1c1c1e;
       --wx-text: #ededed;
-      --wx-sub: #8e8e93;
+      --wx-sub: #98989d;
       --wx-line: rgba(255, 255, 255, .1);
       --wx-green-dim: #2f6b47;
+      --wx-green-text: #5fd38d;
       --wx-field: #2c2c2e;
       --wx-sheet: #1c1c1e;
       --wx-tap: rgba(255, 255, 255, .07);
@@ -100,8 +105,13 @@
     }
     .wx-done:active { transform: scale(.96); }
     .wx-done:disabled {
-      background: var(--wx-green-dim); color: rgba(255, 255, 255, .92);
+      background: var(--wx-green-dim); color: var(--wx-sub);
       cursor: default; transform: none;
+    }
+
+    @media (pointer: coarse) {
+      .wx-bar__btn, .wx-done { min-height: 38px; padding-top: 10px; padding-bottom: 10px; }
+      .wx-row { min-height: 56px; }
     }
 
     /* ==================== 滚动区 ==================== */
@@ -250,7 +260,7 @@
       padding: 40px 22px; text-align: center; color: var(--wx-sub);
       font-size: 13.5px; line-height: 1.75;
     }
-    .wx-empty a { color: var(--wx-green); font-weight: 600; text-decoration: none; }
+    .wx-empty a { color: var(--wx-green-text); font-weight: 600; text-decoration: none; }
     .wx-skel {
       padding: 9px 14px; display: flex; gap: 11px; align-items: center;
       background: var(--wx-panel); min-height: 56px;
@@ -376,7 +386,7 @@
     .wx-act--cancel { background: #e5e5e5; color: var(--wx-text); }
     html[data-theme="dark"] .wx-act--cancel { background: #3a3a3c; }
     .wx-act--send { background: var(--wx-green); color: #fff; }
-    .wx-act--send:disabled { background: var(--wx-green-dim); cursor: default; }
+    .wx-act--send:disabled { background: var(--wx-green-dim); color: var(--wx-sub); cursor: default; }
 
     /* ==================== 结果页 ==================== */
     .wx-result {
@@ -444,7 +454,7 @@
       <div class="wx-picked" id="pickedBar"></div>
       <div class="wx-search">
         <i class="fas fa-magnifying-glass"></i>
-        <input type="search" id="searchInput" placeholder="搜索" autocomplete="off" enterkeyhint="search" aria-label="搜索好友">
+        <input type="search" id="searchInput" aria-label="搜索好友" placeholder="搜索" autocomplete="off" enterkeyhint="search">
         <button type="button" class="wx-search__clear" id="searchClear" aria-label="清空搜索"><i class="fas fa-circle-xmark"></i></button>
       </div>
     </div>
@@ -483,9 +493,8 @@
     <div class="wx-compose">
       <div class="wx-compose__field">
         <input type="text" id="noteInput" placeholder="发消息" maxlength="100" autocomplete="off" aria-label="附言">
-        <i class="fas fa-microphone wx-compose__ico" aria-hidden="true"></i>
       </div>
-      <button type="button" class="wx-compose__emoji" id="emojiBtn" aria-label="表情"><i class="far fa-smile"></i></button>
+      <button type="button" class="wx-compose__emoji" id="emojiBtn" aria-label="添加表情"><i class="far fa-smile"></i></button>
     </div>
 
     <div class="wx-sheet__acts">
@@ -494,7 +503,7 @@
     </div>
   </div>
 
-  <div class="wx-result" id="resultOverlay" hidden>
+  <div class="wx-result" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
     <div class="wx-result__ring"><i class="fas fa-check"></i></div>
     <div class="wx-result__title" id="resultTitle">已发送</div>
     <div class="wx-result__sub" id="resultSub"></div>
@@ -565,6 +574,8 @@
     clearTimeout(alertTimer);
     var el = document.createElement('div');
     el.className = 'wx-alert';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
     el.textContent = msg;
     $('#app').appendChild(el);
     alertTimer = setTimeout(function () { el.remove(); }, ms || 2400);
@@ -702,7 +713,7 @@
   function renderPicked() {
     var bar = $('#pickedBar');
     bar.innerHTML = state.picked.map(function (u) {
-      return '<div class="wx-pick" data-id="' + esc(u.id) + '" title="' + esc(u.nick) + '">' +
+      return '<div class="wx-pick" data-id="' + esc(u.id) + '" role="button" tabindex="0" aria-label="移除 ' + esc(u.nick || '用户') + '" title="' + esc(u.nick) + '">' +
           av(u, 38) +
           '<span class="wx-pick__x"><i class="fas fa-xmark"></i></span>' +
         '</div>';
@@ -1130,16 +1141,24 @@
     row.click();
   });
 
-  $('#quickList').addEventListener('click', function (e) {
+  function pickFromQuick(e) {
     var qi = e.target.closest('.wx-qi');
     if (!qi) return;
     var id = qi.getAttribute('data-id');
     for (var i = 0; i < state.recent.length; i++) {
       if (state.recent[i].id === id) { togglePick(state.recent[i]); return; }
     }
+  }
+  $('#quickList').addEventListener('click', pickFromQuick);
+  $('#quickList').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var qi = e.target.closest('.wx-qi');
+    if (!qi) return;
+    e.preventDefault();
+    pickFromQuick(e);
   });
 
-  $('#pickedBar').addEventListener('click', function (e) {
+  function unpick(e) {
     var chip = e.target.closest('.wx-pick');
     if (!chip) return;
     var id = chip.getAttribute('data-id');
@@ -1147,6 +1166,14 @@
       if (state.picked[i].id === id) { state.picked.splice(i, 1); break; }
     }
     refresh();
+  }
+  $('#pickedBar').addEventListener('click', unpick);
+  $('#pickedBar').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var chip = e.target.closest('.wx-pick');
+    if (!chip) return;
+    e.preventDefault();
+    unpick(e);
   });
 
   $('#searchInput').addEventListener('input', onSearchInput);

@@ -9,7 +9,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
     <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
-    <link rel="stylesheet" href="/theme.css">
+    <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
+  <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
   <title>石头剪刀布 · KJLLin</title>
@@ -68,9 +69,9 @@
             background: transparent; color: var(--text2); font-size: 15px; font-weight: 600;
             cursor: pointer; transition: background var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), color var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), border-color var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), transform var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1));
         }
-        .mode-tab:hover { border-color: var(--accent); color: var(--accent); }
+        .mode-tab:hover { border-color: var(--accent); color: var(--accent-strong); }
         .mode-tab:active { transform: scale(0.97); transition: transform var(--duration-instant, 80ms) var(--spring-default, cubic-bezier(0.22,0.03,0.06,1)); }
-        .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .mode-tab.active { background: var(--accent-fill); color: #fff; border-color: var(--accent); }
 
         .choices { display: flex; gap: 12px; justify-content: center; margin: 20px 0; }
         .choice-btn {
@@ -85,7 +86,7 @@
         .battle-area { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 20px 0; }
         .player-side { text-align: center; }
         .player-emoji { font-size: 64px; transition: transform .3s var(--spring); color: var(--text); }
-        .player-emoji.winner { animation: bounce .5s ease; color: var(--accent); }
+        .player-emoji.winner { animation: bounce .5s ease; color: var(--accent-strong); }
         .player-emoji.pop-in { animation: popIn .35s var(--spring); }
         .player-label { font-size: 13px; color: var(--text2); margin-top: 4px; }
         .player-name { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
@@ -113,7 +114,7 @@
         .status-dot { width: 8px; height: 8px; border-radius: 50%; }
         .status-dot.waiting { background: var(--warning); animation: pulse 1.5s infinite; }
         .status-dot.ready { background: var(--success); }
-        .status-dot.locked { background: var(--accent); }
+        .status-dot.locked { background: var(--accent-fill); }
         .status-dot.expired { background: var(--danger); }
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
@@ -123,7 +124,7 @@
             margin-bottom: 4px;
         }
         .room-code {
-            font-size: 36px; font-weight: 900; letter-spacing: 6px; color: var(--accent);
+            font-size: 36px; font-weight: 900; letter-spacing: 6px; color: var(--accent-strong);
             font-family: 'Courier New', monospace;
         }
         .copy-btn {
@@ -132,7 +133,7 @@
             display: flex; align-items: center; justify-content: center; font-size: 14px;
             transition: background var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), color var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), transform var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1));
         }
-        .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .copy-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
         .copy-btn:active { transform: scale(0.9); transition: transform var(--duration-instant, 80ms) var(--spring-default, cubic-bezier(0.22,0.03,0.06,1)); }
         .copy-btn.copied { background: var(--success); color: #fff; border-color: var(--success); }
 
@@ -141,10 +142,10 @@
             font-size: 15px; font-weight: 600; cursor: pointer; transition: background var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), color var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), box-shadow var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), transform var(--duration-instant) var(--spring-default);
         }
         .btn:active { transform: scale(0.97); transition: transform var(--duration-instant, 80ms) var(--spring-default, cubic-bezier(0.22,0.03,0.06,1)); }
-        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary { background: var(--accent-fill); color: #fff; }
         .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent-strong); }
         .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
         .btn-danger:hover { background: var(--danger); color: #fff; }
         .btn-sm { padding: 6px 14px; font-size: 13px; border-radius: 8px; }
@@ -172,9 +173,9 @@
             background: transparent; color: var(--text2); font-size: 13px; font-weight: 600;
             cursor: pointer; transition: background var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), color var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), border-color var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1)), transform var(--transition-fast, .15s cubic-bezier(0.22,0.03,0.06,1));
         }
-        .connect-tab:hover { border-color: var(--accent); color: var(--accent); }
+        .connect-tab:hover { border-color: var(--accent); color: var(--accent-strong); }
         .connect-tab:active { transform: scale(0.97); transition: transform var(--duration-instant, 80ms) var(--spring-default, cubic-bezier(0.22,0.03,0.06,1)); }
-        .connect-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .connect-tab.active { background: var(--accent-fill); color: #fff; border-color: var(--accent); }
 
         .invite-section {
             display: flex; flex-direction: column; gap: 12px; align-items: center;
@@ -202,7 +203,7 @@
         }
         .invite-result-item:hover { background: var(--accent-glow-weak); }
         .invite-result-item .invite-avatar {
-            width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
+            width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill);
             color: #fff; display: flex; align-items: center; justify-content: center;
             font-size: 12px; font-weight: 700; flex-shrink: 0;
         }
@@ -239,7 +240,7 @@
         }
         .active-room-card:hover { border-color: var(--accent); background: var(--accent-glow-weak); }
         .active-room-card:active { transform: scale(0.98); transition: transform var(--duration-instant, 80ms) var(--spring-default, cubic-bezier(0.22,0.03,0.06,1)); }
-        .active-room-card .room-type-icon { font-size: 18px; color: var(--accent); width: 32px; text-align: center; flex-shrink: 0; }
+        .active-room-card .room-type-icon { font-size: 18px; color: var(--accent-strong); width: 32px; text-align: center; flex-shrink: 0; }
         .active-room-card .room-info { flex: 1; min-width: 0; }
         .active-room-card .room-info-title { font-size: 13px; font-weight: 600; color: var(--text); }
         .active-room-card .room-info-detail { font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -263,7 +264,7 @@
             animation: modalIn .3s var(--spring);
         }
         @keyframes modalIn { from { opacity:0;transform:scale(0.9) translateY(20px) } to { opacity:1;transform:scale(1) translateY(0) } }
-        .invite-modal-icon { font-size: 36px; margin-bottom: 12px; color: var(--accent); }
+        .invite-modal-icon { font-size: 36px; margin-bottom: 12px; color: var(--accent-strong); }
 
         .divider-text {
             display: flex; align-items: center; gap: 10px; color: var(--text3);
@@ -295,7 +296,7 @@
   <nav class="menu-bar mica" id="menuBar">
     <span class="menu-logo">KJLLin</span>
     <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-    <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+    <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
     <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
     <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
     <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -307,7 +308,7 @@
   </nav>
   <div class="mobile-menu-dropdown mica" id="mobileMenu">
     <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-    <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+    <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
     <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
     <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
     <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -344,9 +345,9 @@
       </div>
       <div class="result-text" id="aiResult"></div>
       <div class="choices">
-        <button class="choice-btn" onclick="playAI('rock')"><i class="fas fa-hand-back-fist"></i></button>
-        <button class="choice-btn" onclick="playAI('paper')"><i class="fas fa-hand"></i></button>
-        <button class="choice-btn" onclick="playAI('scissors')"><i class="fas fa-hand-scissors"></i></button>
+        <button class="choice-btn" aria-label="石头" onclick="playAI('rock')"><i class="fas fa-hand-back-fist"></i></button>
+        <button class="choice-btn" aria-label="布" onclick="playAI('paper')"><i class="fas fa-hand"></i></button>
+        <button class="choice-btn" aria-label="剪刀" onclick="playAI('scissors')"><i class="fas fa-hand-scissors"></i></button>
       </div>
       <div class="history" id="aiHistory"></div>
     </div>
@@ -391,7 +392,7 @@
         <button class="copy-btn" id="copyRoomBtn" title="复制房间号"><i class="fas fa-copy"></i></button>
       </div>
 
-      <div class="status-bar" id="statusBar">
+      <div class="status-bar" id="statusBar" aria-live="polite">
         <span class="status-dot waiting" id="statusDot"></span>
         <span id="statusText">等待对手加入</span>
       </div>
@@ -429,11 +430,11 @@
         <i class="fas fa-check-circle" style="color:var(--success)"></i> 对方已出拳，等你出手！
       </div>
 
-      <div class="result-text" id="onResult"></div>
+      <div class="result-text" id="onResult" aria-live="polite"></div>
       <div class="choices">
-        <button class="choice-btn" id="onRock" onclick="playOnline('rock')"><i class="fas fa-hand-back-fist"></i></button>
-        <button class="choice-btn" id="onPaper" onclick="playOnline('paper')"><i class="fas fa-hand"></i></button>
-        <button class="choice-btn" id="onScissors" onclick="playOnline('scissors')"><i class="fas fa-hand-scissors"></i></button>
+        <button class="choice-btn" id="onRock" aria-label="石头" onclick="playOnline('rock')"><i class="fas fa-hand-back-fist"></i></button>
+        <button class="choice-btn" id="onPaper" aria-label="布" onclick="playOnline('paper')"><i class="fas fa-hand"></i></button>
+        <button class="choice-btn" id="onScissors" aria-label="剪刀" onclick="playOnline('scissors')"><i class="fas fa-hand-scissors"></i></button>
       </div>
 
       <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">

@@ -10,6 +10,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -37,8 +38,8 @@
 
     /* ── 卡片标题 + 操作链接 ── */
     .card-header{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--color-text-primary);margin-bottom:16px}
-    .card-action{font-size:13px;font-weight:500;color:var(--color-accent);text-decoration:none;margin-left:auto;display:flex;align-items:center;gap:4px;transition:color var(--transition-fast),transform var(--duration-instant) var(--spring-default)}
-    .card-action:hover{color:var(--color-accent-hover)}
+    .card-action{font-size:13px;font-weight:500;color:var(--color-accent-strong);text-decoration:none;margin-left:auto;display:flex;align-items:center;gap:4px;transition:color var(--transition-fast),transform var(--duration-instant) var(--spring-default)}
+    .card-action:hover{color:var(--color-accent-strong)}
     .card-action:active{transform:scale(0.96)}
 
     /* ── 个人资料头部 ── */
@@ -49,7 +50,7 @@
     .profile-text .email{font-size:13px;color:var(--color-text-tertiary);font-family:var(--font-mono);margin-top:3px;word-break:break-all}
 
     /* ── 管理员徽章 ── */
-    .admin-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:var(--radius-full);background:var(--color-accent-glow);color:var(--color-accent);font-size:12px;font-weight:600;letter-spacing:0.5px}
+    .admin-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:var(--radius-full);background:var(--color-accent-glow);color:var(--color-accent-strong);font-size:12px;font-weight:600;letter-spacing:0.5px}
 
     /* ── 安全概览网格 ── */
     .security-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -75,7 +76,7 @@
 
     /* ── 按钮 ── */
     .btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border:1px solid var(--color-border);border-radius:var(--radius-full);background:transparent;color:var(--color-text-secondary);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;transition: background var(--transition-fast),color var(--transition-fast),box-shadow var(--transition-fast),transform var(--duration-instant) var(--spring-default)}
-    .btn-outline:hover{border-color:var(--color-accent);color:var(--color-accent);background:var(--color-accent-glow)}
+    .btn-outline:hover{border-color:var(--color-accent);color:var(--color-accent-strong);background:var(--color-accent-glow)}
     .btn-outline:active{transform:scale(0.96)}
     .btn-danger-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border:1px solid var(--color-danger);border-radius:var(--radius-full);background:transparent;color:var(--color-danger);font-size:13px;font-weight:500;cursor:pointer;transition: background var(--transition-fast),color var(--transition-fast),box-shadow var(--transition-fast),transform var(--duration-instant) var(--spring-default)}
     .btn-danger-outline:hover{background:var(--color-danger-bg)}
@@ -89,7 +90,7 @@
     .sess-row:last-of-type{border-bottom:none}
     .sess-row b{font-weight:600;color:var(--color-text-primary)}
     .sess-note{font-size:12px;color:var(--color-text-tertiary);line-height:1.6;margin:10px 0 14px}
-    .sess-note a{color:var(--color-accent);text-decoration:none}
+    .sess-note a{color:var(--color-accent-strong);text-decoration:none}
     .sess-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none;user-select:none;font-size:13px;color:var(--color-text-secondary)}
     .sess-toggle span{flex:1}
     .sess-toggle input{position:absolute;opacity:0;width:0;height:0}
@@ -116,7 +117,7 @@
       border:1px solid var(--color-border);background:transparent;color:var(--color-text-secondary);
       font-family:inherit;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
     .bind-btn:hover{background:var(--color-bg-hover);color:var(--color-text-primary)}
-    .bind-btn.is-primary{color:var(--color-accent);border-color:var(--color-accent)}
+    .bind-btn.is-primary{color:var(--color-accent-strong);border-color:var(--color-accent)}
     .bind-btn.is-primary:hover{background:var(--color-accent-glow)}
 
     @media(max-width:520px){
@@ -150,7 +151,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -162,7 +163,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -173,7 +174,7 @@
   <div class="container">
     <div class="page-header">
       <nav aria-label="breadcrumb" style="margin-bottom:6px">
-        <a href="/settings/" style="color:var(--color-accent);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
+        <a href="/settings/" style="color:var(--color-accent-strong);text-decoration:none;font-size:13px;font-weight:500"><i class="fas fa-arrow-left"></i> 返回设置</a>
         <span style="color:var(--color-text-tertiary);font-size:13px;margin:0 6px">›</span>
         <span style="color:var(--color-text-secondary);font-size:13px">账号安全</span>
       </nav>

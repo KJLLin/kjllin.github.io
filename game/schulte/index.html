@@ -12,6 +12,7 @@
   <meta name="description" content="舒尔特方格注意力训练 - KJLLin">
   <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon.svg">
@@ -188,7 +189,7 @@
     .size-btn:hover { background: var(--bg-mica-hover); border-color: var(--border-mica-hover); }
     .size-btn:active { transform: scale(0.94); transition: transform var(--duration-instant) var(--spring-default); }
     .size-btn.active {
-      background: var(--accent); color: #fff; border-color: var(--accent);
+      background: var(--accent-fill); color: #fff; border-color: var(--accent);
     }
 
     /* 计时器 & 信息 */
@@ -204,7 +205,7 @@
       letter-spacing: 0.5px; margin-bottom: 4px;
     }
     .info-value {
-      font-size: 28px; font-weight: 700; color: var(--accent);
+      font-size: 28px; font-weight: 700; color: var(--accent-strong);
       font-variant-numeric: tabular-nums;
     }
     .info-value.best { font-size: 20px; color: var(--text-secondary); }
@@ -279,7 +280,7 @@
     .btn:hover { background: var(--bg-mica-hover); border-color: var(--border-mica-hover); }
     .btn:active { transform: scale(0.96); transition: transform var(--duration-instant) var(--spring-default); }
     .btn.primary {
-      background: var(--accent); color: #fff; border-color: var(--accent);
+      background: var(--accent-fill); color: #fff; border-color: var(--accent);
     }
     .btn.primary:hover {
       background: var(--accent-light); border-color: var(--accent-light);
@@ -338,7 +339,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -350,7 +351,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>

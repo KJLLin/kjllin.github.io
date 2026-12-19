@@ -9,8 +9,11 @@
   <meta name="description" content="KJLLin 游戏排行榜 — 各游戏最高分排名">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>排行榜 · 游戏中心 · KJLLin</title>
-  <link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
+  
+  <link rel="canonical" href="https://kjllin.dpdns.org/game/rank/">
+<link rel="stylesheet" href="/vendor/fontawesome/css/subset.min.css">
   <link rel="preload" as="font" type="font/woff2" href="/vendor/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
+  <link rel="preconnect" href="https://vzqspcuxnwpakofwumat.supabase.co" crossorigin>
   <link rel="stylesheet" href="/theme.css">
   <style>
     /* theme.css 只提供 --color-* 体系，这里做一层语义别名 */
@@ -31,7 +34,7 @@
     .page-head { margin-bottom: 20px; }
     .back-link {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 13px; color: var(--accent); text-decoration: none; margin-bottom: 10px;
+      font-size: 13px; color: var(--accent-strong); text-decoration: none; margin-bottom: 10px;
     }
     .page-title {
       font-size: 28px; font-weight: 700; letter-spacing: -.02em;
@@ -54,7 +57,7 @@
       transition: background .18s ease, color .18s ease, border-color .18s ease;
     }
     .g-tab:hover { background: var(--bg-mica-hover); color: var(--text-primary); }
-    .g-tab.active { background: var(--accent); border-color: transparent; color: #fff; }
+    .g-tab.active { background: var(--accent-fill); border-color: transparent; color: #fff; }
     .g-tab i { font-size: 12px; }
 
     /* 参与开关 */
@@ -149,7 +152,7 @@
     .row-name { font-size: 14px; font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .row-name .me-tag {
       margin-left: 6px; font-size: 10px; font-weight: 600; padding: 1px 6px;
-      border-radius: 999px; background: var(--accent-glow); color: var(--accent);
+      border-radius: 999px; background: var(--accent-glow); color: var(--accent-strong);
     }
     .row-score {
       font-size: 15px; font-weight: 700; color: var(--text-primary);
@@ -166,7 +169,7 @@
     }
     .board-foot a {
       display: inline-flex; align-items: center; gap: 5px;
-      color: var(--accent); text-decoration: none; font-weight: 500;
+      color: var(--accent-strong); text-decoration: none; font-weight: 500;
     }
     .board-foot a:hover { text-decoration: underline; }
 
@@ -177,7 +180,7 @@
       display: flex; width: fit-content; margin: 14px auto 0;
       align-items: center; gap: 5px;
       padding: 7px 16px; border-radius: 999px;
-      background: var(--accent); color: #fff; font-size: 12.5px; text-decoration: none;
+      background: var(--accent-fill); color: #fff; font-size: 12.5px; text-decoration: none;
       transition: transform .14s ease, opacity .14s ease;
     }
     .empty a:active { transform: scale(.97); }
@@ -198,7 +201,7 @@
     .mine-login {
       flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
       padding: 8px 16px; border-radius: 999px; text-decoration: none;
-      background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 500;
+      background: var(--accent-fill); color: #fff; font-size: 12.5px; font-weight: 500;
       transition: transform .14s ease;
     }
     .mine-login:active { transform: scale(.97); }
@@ -216,7 +219,7 @@
       font-size: 12px; color: var(--text-tertiary);
     }
     .page-foot a { color: var(--text-secondary); text-decoration: none; }
-    .page-foot a:hover { color: var(--accent); }
+    .page-foot a:hover { color: var(--accent-strong); }
 
     /* 榜单规则：给短榜单补一点信息密度，避免页面下半屏全空 */
     .rank-tips {
@@ -229,7 +232,7 @@
       display: flex; align-items: center; gap: 6px;
       font-weight: 600; color: var(--text-primary); margin-bottom: 6px;
     }
-    .rank-tips__title i { color: var(--accent); font-size: 12px; }
+    .rank-tips__title i { color: var(--accent-strong); font-size: 12px; }
     .rank-tips ul { margin: 0; padding-left: 18px; }
     .rank-tips li { margin-bottom: 2px; }
     .rank-tips li:last-child { margin-bottom: 0; }
@@ -247,7 +250,7 @@
     <nav class="menu-bar mica" id="menuBar">
       <span class="menu-logo">KJLLin</span>
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item active"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
@@ -259,7 +262,7 @@
     </nav>
     <div class="mobile-menu-dropdown mica" id="mobileMenu">
       <a href="/" class="menu-item"><i class="fas fa-home"></i> 首页</a>
-      <a href="/chat" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
+      <a href="/chat/" class="menu-item"><i class="fas fa-envelope"></i> 站内信</a>
       <a href="/game/" class="menu-item"><i class="fas fa-gamepad"></i> 游戏</a>
       <a href="/cloud/" class="menu-item"><i class="fas fa-cloud"></i> 云盘</a>
       <a href="/discuss/" class="menu-item"><i class="fas fa-book-open"></i> 文章广场</a>
