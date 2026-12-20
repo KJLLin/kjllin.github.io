@@ -337,6 +337,17 @@
       .link-actions .btn { flex: 1; justify-content: center; }
     }
 
+    /* ====================== 分享方式选择弹窗 ====================== */
+    .share-file { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; word-break: break-all; }
+    .share-opts { display: flex; flex-direction: column; gap: 10px; }
+    .share-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-mica); background: var(--bg-mica); color: var(--text-primary); font-family: inherit; text-align: left; cursor: pointer; transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--duration-instant) var(--spring-default); }
+    .share-opt:hover { border-color: var(--accent); background: var(--accent-glow); }
+    .share-opt:active { transform: scale(0.985); }
+    .share-opt-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-glow); color: var(--accent-strong); font-size: 15px; flex-shrink: 0; }
+    .share-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .share-opt-text strong { font-size: 14px; font-weight: 600; }
+    .share-opt-text small { font-size: 12px; color: var(--text-tertiary); line-height: 1.4; }
+
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 24px; border-radius: 20px; font-size: 14px; z-index: 300; background: var(--text-primary); color: var(--bg-body); box-shadow: 0 4px 16px rgba(0,0,0,0.15); animation: toastIn 0.3s var(--bounce); }
     @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
@@ -504,6 +515,26 @@
       <h3 style="margin-bottom:12px">文件超过5MB，请完成验证</h3>
       <div id="captchaCloud"></div>
       <button class="btn btn-outline" id="captchaCancelBtn" style="margin-top:12px">取消</button>
+    </div>
+  </div>
+
+  <div id="shareModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" style="z-index:255">
+    <div class="preview-card link-card share-card">
+      <h3 id="shareModalTitle" class="link-title">分享文件</h3>
+      <p class="share-file" id="shareFileName"></p>
+      <div class="share-opts">
+        <button type="button" class="share-opt" id="shareCopyBtn">
+          <span class="share-opt-icon"><i class="fas fa-link"></i></span>
+          <span class="share-opt-text"><strong>复制链接</strong><small id="shareCopyDesc">生成文件链接，发给别人打开或转存</small></span>
+        </button>
+        <button type="button" class="share-opt" id="shareSendBtn">
+          <span class="share-opt-icon"><i class="fas fa-paper-plane"></i></span>
+          <span class="share-opt-text"><strong>分享给站内信好友</strong><small>打开站内信，选好友发送文件卡片</small></span>
+        </button>
+      </div>
+      <div class="link-actions">
+        <button type="button" class="btn btn-outline" id="shareCancelBtn">取消</button>
+      </div>
     </div>
   </div>
 
@@ -1262,8 +1293,7 @@
             <div class="file-actions">
               <button class="file-btn" data-action="preview" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="预览" aria-label="预览 ${displayName}"><i class="fas fa-eye"></i></button>
               <button class="file-btn" data-action="download" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" title="下载" aria-label="下载 ${displayName}"><i class="fas fa-download"></i></button>
-              <button class="file-btn" data-action="copylink" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" title="复制文件链接" aria-label="复制 ${displayName} 的链接"><i class="fas fa-link"></i></button>
-              <button class="file-btn" data-action="share" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="发送给站内信好友" aria-label="把 ${displayName} 发送给站内信好友"><i class="fas fa-paper-plane"></i></button>
+              <button class="file-btn" data-action="share" data-path="${KJ.escapeHtml(f.name)}" data-name="${displayName}" data-type="${KJ.escapeHtml(f.type)}" data-size="${Number(f.size)||0}" title="分享（复制链接或发给站内信好友）" aria-label="分享 ${displayName}"><i class="fas fa-paper-plane"></i></button>
               ${canDelete ? `<button class="file-btn del-btn" data-action="delete" data-name="${KJ.escapeHtml(f.name)}" title="删除" aria-label="删除 ${displayName}"><i class="fas fa-trash"></i></button>` : ''}
             </div>
           </div>`;
@@ -1517,21 +1547,16 @@
         openCloudPreview(hit);
       } else if (action === 'download') {
         getFileUrl(btn.dataset.path).then(url => { if (url) downloadFile(url, btn.dataset.name); });
-      } else if (action === 'copylink') {
-        copyCloudFileLink(btn.dataset.path);
       } else if (action === 'delete') {
         deleteFile(btn.dataset.name);
       } else if (action === 'share') {
-        // 统一到站内信页面完成选人与发送（不再在云盘内弹层搜索）
-        const q = new URLSearchParams({
-          share: btn.dataset.path || '',
+        // 先弹窗选择：复制链接 或 分享给站内信好友
+        openShareModal({
+          path: btn.dataset.path || '',
           name: btn.dataset.name || '',
-          space: isPrivateSpace() ? 'private' : 'public',
-          size: btn.dataset.size || '0',
-          mime: btn.dataset.type || ''
+          type: btn.dataset.type || '',
+          size: btn.dataset.size || '0'
         });
-        q.set('from', 'cloud');
-        window.location.href = '/chat/share/?' + q.toString();
       }
     });
 
@@ -1693,6 +1718,50 @@
       }
     }
 
+    // 分享按钮：先选「复制链接」还是「分享给站内信好友」
+    var _shareTarget = null;
+    var _sharePrevFocus = null;
+
+    function openShareModal(info) {
+      var m = $('#shareModal');
+      if (!m) return;
+      _shareTarget = info;
+      _sharePrevFocus = document.activeElement;
+      var fn = $('#shareFileName');
+      if (fn) fn.textContent = info.name || '文件';
+      var desc = $('#shareCopyDesc');
+      if (desc) desc.textContent = isPrivateSpace()
+        ? '生成文件链接（私有文件仅你和管理员能打开）'
+        : '生成文件链接，发给别人打开或转存';
+      m.classList.remove('hidden');
+      setTimeout(function () { var b = $('#shareCopyBtn'); if (b) b.focus(); }, 30);
+    }
+
+    function closeShareModal() {
+      var m = $('#shareModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      _shareTarget = null;
+      if (_sharePrevFocus && _sharePrevFocus.focus) {
+        try { _sharePrevFocus.focus(); } catch (e) {}
+      }
+      _sharePrevFocus = null;
+    }
+
+    function sendToChatFromShare() {
+      if (!_shareTarget || !_shareTarget.path) return;
+      var q = new URLSearchParams({
+        share: _shareTarget.path,
+        name: _shareTarget.name,
+        space: isPrivateSpace() ? 'private' : 'public',
+        size: String(_shareTarget.size || '0'),
+        mime: _shareTarget.type || ''
+      });
+      q.set('from', 'cloud');
+      closeShareModal();
+      window.location.href = '/chat/share/?' + q.toString();
+    }
+
     function openLinkModal() {
       if (isPrivateSpace() && isAdmin && adminTarget) { KJ.toast('正在查看他人空间，不能转存文件'); return; }
       var m = $('#linkModal');
@@ -1787,6 +1856,30 @@
       } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> 转存'; }
       }
+    }
+
+    // 分享选择弹窗事件：复制链接 / 发给站内信好友 / 取消 / 遮罩 / Esc / Tab 焦点循环
+    var _shareModal = $('#shareModal');
+    if (_shareModal) {
+      $('#shareCopyBtn').addEventListener('click', function () {
+        var info = _shareTarget;
+        closeShareModal();
+        if (info) copyCloudFileLink(info.path);
+      });
+      $('#shareSendBtn').addEventListener('click', sendToChatFromShare);
+      $('#shareCancelBtn').addEventListener('click', closeShareModal);
+      _shareModal.addEventListener('click', function (e) { if (e.target === _shareModal) closeShareModal(); });
+      document.addEventListener('keydown', function (e) {
+        if (_shareModal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { closeShareModal(); return; }
+        if (e.key === 'Tab') {
+          var items = _shareModal.querySelectorAll('button, a[href], input');
+          if (!items.length) return;
+          var first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
     }
 
     // 弹窗事件：打开/关闭、实时解析预览、回车转存、Esc 关闭、Tab 焦点循环
