@@ -88,6 +88,7 @@
     if (k === 'pdf') return 'fa-file-pdf';
     var ext = (String(name).match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
     if (/^(zip|rar|7z|gz|tar)$/.test(ext)) return 'fa-box-archive';
+    if (/^(html?|xhtml)$/.test(ext)) return 'fa-file-code';
     if (/^(doc|docx)$/.test(ext)) return 'fa-file-word';
     if (/^(xls|xlsx)$/.test(ext)) return 'fa-file-excel';
     if (/^(ppt|pptx)$/.test(ext)) return 'fa-file-powerpoint';

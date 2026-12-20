@@ -1204,6 +1204,7 @@ var docs = {
       + '<h2 id="upload">上传文件<a class="anchor-icon" href="#upload">#</a></h2>'
       + '<ol class="steps">'
       + '<li><span class="step-content">点击「上传文件」选择本地文件，单文件大小不再单独限制。</span></li>'
+      + '<li><span class="step-content">支持图片、视频、音频、办公文档、压缩包、代码文本，以及 <strong>HTML 网页</strong>（<code>.html</code> / <code>.htm</code> / <code>.xhtml</code>）；可执行脚本类（.exe / .bat / .js / .sh 等）不允许上传。HTML 在预览里按源码文本显示，不会在云盘页内执行脚本。</span></li>'
       + '<li><span class="step-content">文件大于 5MB 时需要完成 hCaptcha 验证（由服务端签发一次性上传票据）。</span></li>'
       + '<li><span class="step-content">私有空间按账号累计 <strong>50MB</strong>，超出后服务端会拒绝上传，需要先删除旧文件。</span></li>'
       + '<li><span class="step-content">上传完成后文件出现在列表中，可下载、分享或删除。</span></li>'
@@ -1431,6 +1432,7 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>云盘支持 HTML 文件：</strong>网页文件（.html / .htm / .xhtml）现在可以直接上传或从链接转存，列表用网页文件图标区分；预览按源码文本显示，不会在云盘页内执行其中的脚本。</li>'
       + '<li><strong>从链接转存：</strong>云盘工具栏新增「从链接转存」，粘贴云盘文件链接、站内信分享链接或任意 http(s) 直链，文件直接存进当前空间的自己目录；每个文件多了链条按钮可复制链接，打开链接会自动切到对应空间并高亮该文件。</li>'
       + '<li><strong>管理员私有空间更清爽：</strong>管理员进私有空间默认只看到自己的文件，需要查看某位用户时在顶部输入对方邮箱或手机号即可（手机号支持 11 位、+86 与带空格写法），看完一键返回自己的空间；查看他人时不能上传或转存。</li>'
       + '<li><strong>远程直链转存有护栏：</strong>外部链接由服务端代理取回（跨域不再受限），单文件 50MB 以内、30 秒超时，本机与内网地址一律拒绝，转存仍走原有配额与人机验证。</li>'

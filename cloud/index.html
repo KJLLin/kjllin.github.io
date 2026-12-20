@@ -987,7 +987,8 @@
       if (type.indexOf('audio/') === 0) return '<i class="fas fa-music"></i>';
       if (type.indexOf('pdf') !== -1) return '<i class="fas fa-file-pdf"></i>';
       if (/zip|rar|tar|7z|gzip/.test(type)) return '<i class="fas fa-box-archive"></i>';
-      if (/text|javascript|json|html|css/.test(type)) return '<i class="fas fa-file-lines"></i>';
+      if (/html/.test(type) || /\.x?html?$/i.test(name)) return '<i class="fas fa-file-code"></i>';
+      if (/text|javascript|json|css/.test(type)) return '<i class="fas fa-file-lines"></i>';
       if (name.endsWith('.md')) return '<i class="fas fa-file-pen"></i>';
       if (name.endsWith('.doc') || name.endsWith('.docx')) return '<i class="fas fa-file-word"></i>';
       if (name.endsWith('.xls') || name.endsWith('.xlsx')) return '<i class="fas fa-file-excel"></i>';
@@ -1355,6 +1356,7 @@
     var ALLOWED_TYPES = [
       'image/', 'video/', 'audio/',
       'text/plain', 'text/markdown', 'text/csv',
+      'text/html', 'application/xhtml+xml',
       'application/pdf', 'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       'application/vnd.ms-excel',
@@ -1654,6 +1656,7 @@
       var ext = String(name || '').split('.').pop().toLowerCase();
       var map = {
         txt: 'text/plain', md: 'text/markdown', csv: 'text/csv', json: 'application/json', xml: 'application/xml',
+        html: 'text/html', htm: 'text/html', xhtml: 'application/xhtml+xml',
         pdf: 'application/pdf',
         zip: 'application/zip', rar: 'application/x-rar-compressed', '7z': 'application/x-7z-compressed', gz: 'application/gzip', tar: 'application/x-tar',
         doc: 'application/msword',
