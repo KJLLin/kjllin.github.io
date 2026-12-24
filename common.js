@@ -3198,8 +3198,9 @@
         p_token: token
       });
     }).then(function(r) {
-      var cur = gameRunState[game];
-      if (cur) { cur.used = true; }   // 一局一票，下次开局重新领
+      // 一局一票：只标记本次提交用的那张票。若玩家结算后很快重开（已换了新票），
+      // 不能把新票也一并标成已用，否则下一局可能被当成重复提交。
+      if (st) { st.used = true; }
       return r;
     });
   }

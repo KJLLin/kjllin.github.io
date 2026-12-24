@@ -557,16 +557,23 @@
 
         // ====================== 键盘输入 ======================
         document.addEventListener('keydown', function(e) {
+            var ae = document.activeElement;
+            // 输入框里打字不抢按键
+            if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
+            // 焦点在按钮/链接上时保留它自己的键盘激活行为（空格/回车），不抢占
+            var onControl = ae && /^(BUTTON|A)$/.test(ae.tagName);
             if (e.code === 'Space' || e.key === ' ' || e.key === 'ArrowUp') {
-                jumpAction();
+                // 阻止空格 / ↑ 让页面跟着滚动（以前按空格起跳页面会一起往下跑）
+                if (!onControl) { e.preventDefault(); jumpAction(); }
+                return;
             }
             if (e.code === 'KeyS') {
                 if (isGameOver) restartAction();
                 else castRain();
             }
-            if (e.code === 'KeyA') castWind(-1);
-            if (e.code === 'KeyD') castWind(1);
-            if (e.code === 'KeyR' && isGameOver) restartAction();
+            if (e.code === 'KeyA') { if (!onControl) e.preventDefault(); castWind(-1); }
+            if (e.code === 'KeyD') { if (!onControl) e.preventDefault(); castWind(1); }
+            if (e.code === 'KeyR' && isGameOver) { if (!onControl) e.preventDefault(); restartAction(); }
         });
 
         // --- 重写沟壑掉落判断 ---
