@@ -313,6 +313,10 @@
     @media (max-width: 560px) {
       .game-pin { opacity: 1; }
     }
+    @media (pointer: coarse) {
+      /* 触屏上收藏星标至少 38px 命中区，避免误点进游戏 */
+      .game-pin { width: 38px; height: 38px; font-size: 15px; top: 10px; right: 10px; }
+    }
 
     /* 搜索栏 */
     .search-wrap {

@@ -595,6 +595,57 @@
       .card-grid { grid-template-columns: 1fr; }
     }
 
+    /* ====================== 文档搜索 ====================== */
+    .sidebar-search { position: relative; margin: 0 12px 10px; }
+    .sidebar-search > i {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      font-size: 12px; color: var(--color-text-tertiary); pointer-events: none;
+    }
+    .doc-search-input {
+      width: 100%; height: 36px; padding: 0 34px 0 31px; box-sizing: border-box;
+      border-radius: 10px; border: 1px solid var(--color-border);
+      background: var(--color-bg-input, rgba(128,128,128,0.08));
+      color: var(--color-text-primary); font-size: 13px; font-family: inherit;
+      outline: none; -webkit-appearance: none; appearance: none;
+      -webkit-user-select: text; user-select: text;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .doc-search-input::placeholder { color: var(--color-text-tertiary); }
+    .doc-search-input::-webkit-search-cancel-button { display: none; }
+    .doc-search-input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-glow); }
+    .doc-search-clear {
+      position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border: none; border-radius: 8px;
+      background: transparent; color: var(--color-text-tertiary);
+      cursor: pointer; display: grid; place-items: center; font-size: 12px; font-family: inherit;
+    }
+    .doc-search-clear:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+    .doc-search-clear[hidden] { display: none; }
+    .doc-search-results { padding: 0 8px 10px; }
+    .doc-search-results[hidden] { display: none; }
+    .sidebar-menu[hidden] { display: none; }
+    .doc-search-summary { font-size: 11.5px; color: var(--color-text-tertiary); padding: 2px 8px 4px; }
+    .doc-search-item {
+      display: block; width: 100%; text-align: left; border: none; background: transparent;
+      cursor: pointer; padding: 8px 10px; border-radius: 8px;
+      font-family: inherit; color: inherit; transition: background .14s ease;
+    }
+    .doc-search-item:hover { background: var(--color-accent-glow); }
+    .doc-search-item:focus-visible { background: var(--color-accent-glow); outline: none; box-shadow: 0 0 0 2px var(--color-accent-ring); }
+    .doc-search-item .ds-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; color: var(--color-text-primary); }
+    .doc-search-item .ds-cat { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); }
+    .doc-search-item .ds-snippet { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+    .doc-search-item mark { background: rgba(255, 196, 0, 0.42); color: var(--color-text-primary); border-radius: 2px; padding: 0 1px; }
+    [data-theme="dark"] .doc-search-item mark { background: rgba(255, 214, 10, 0.32); }
+    .doc-search-empty { padding: 10px 10px 8px; font-size: 12.5px; line-height: 1.6; color: var(--color-text-tertiary); }
+    .doc-search-empty i { margin-right: 4px; opacity: .7; }
+    .doc-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 996px) {
+      .doc-search-input { height: 42px; font-size: 14px; }
+      .doc-search-clear { width: 36px; height: 36px; }
+      .doc-search-item { padding: 10px; }
+    }
+
     /* 空状态 */
     .empty-state {
       text-align: center;
@@ -649,6 +700,13 @@
 <div class="docs-wrapper">
   <!-- 左侧边栏 -->
   <aside class="docs-sidebar" id="sidebar">
+    <div class="sidebar-search">
+      <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="docSearchInput" class="doc-search-input" placeholder="搜索文档..." aria-label="搜索文档" autocomplete="off" spellcheck="false">
+      <button type="button" id="docSearchClear" class="doc-search-clear" aria-label="清空搜索" hidden><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="doc-sr-only" id="docSearchLive" aria-live="polite"></div>
+    <div class="doc-search-results" id="docSearchResults" hidden></div>
     <ul class="sidebar-menu" id="sidebarMenu"></ul>
   </aside>
 
@@ -794,6 +852,7 @@ var docs = {
       ['开始使用', 'start']
     ],
     content: '<p>欢迎来到 <strong>KJLLin</strong>！这是一个集游戏、社交、云存储于一体的个人综合平台。</p>'
+      + '<p>左侧目录顶部的<strong>搜索框</strong>可以按关键词查找文档（按 <code>/</code> 键快速聚焦），多个关键词会同时匹配标题与正文。</p>'
       + '<h2 id="overview">平台功能一览<a href="#overview" class="anchor-icon">#</a></h2>'
       + '<div class="card-grid">'
       + '<a class="feature-card" href="/game/"><div class="fc-icon"><i class="fas fa-gamepad"></i></div><h4>游戏中心</h4><p>恐龙快跑、2048、贪吃蛇、舒尔特方格、石头剪刀布</p></a>'
@@ -1436,6 +1495,9 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>文档中心搜索：</strong>左侧目录顶部新增搜索框，输入关键词即可匹配文档标题与正文并高亮片段；支持多个关键词、↑ ↓ 选择、回车打开，按 <code>/</code> 键随时聚焦，手机端打开目录同样可用。</li>'
+      + '<li><strong>2048 界面修复：</strong>之前分数区把「新游戏」按钮和登录提示挤在同一行导致整块变形——现在标题与「新游戏」回到顶部，四个分数并排显示，登录提示单独一行。</li>'
+      + '<li><strong>细节打磨：</strong>游戏中心收藏星标在触屏上扩大点击区；站内信分享页的搜索框整行可点；文档搜索结果里的高亮文字对比度调整到更清晰。</li>'
       + '<li><strong>恐龙快跑成绩修复：</strong>升级版正常结束不再被误判为「数据异常」：按实际计分速度重新校准了恐龙快跑与 Coil 的分数增速上限和人工核验阈值，正常结算直接上榜；新手第一局时长门槛也从 3 秒放宽到 2 秒，空格 / ↑ 键不再带着页面一起滚动。</li>'
       + '<li><strong>成绩隐私收紧：</strong>关闭「公开榜单」后，别人无法再从接口读到你的游戏成绩记录，自己仍能看到个人纪录。</li>'
       + '<li><strong>云盘分享按钮合并：</strong>每个文件右侧只保留一个分享按钮，点击后先选「复制链接」还是「分享给站内信好友」；私有空间会在选项里提示链接只有本人和管理员能打开。</li>'
@@ -1630,6 +1692,153 @@ var contentObserver = new MutationObserver(function() {
   setupTOCSpy();
 });
 contentObserver.observe(document.getElementById('docMain'), { childList: true, subtree: true });
+
+// ====================== 文档搜索 ======================
+var docSearchCache = null;
+function getDocSearchList() {
+  if (docSearchCache) return docSearchCache;
+  docSearchCache = Object.keys(docs).map(function(id) {
+    var d = docs[id] || {};
+    var tmp = document.createElement('div');
+    // 块级标签之间补空格，避免摘要里相邻段落的文字粘在一起
+    tmp.innerHTML = (d.content || '').replace(/<\/(p|div|li|h[1-6]|tr|td|th|pre|blockquote|section)>/gi, ' </$1>');
+    // 摘录时去掉标题后面的 # 锚点，避免搜索结果里出现孤立的 #
+    Array.prototype.forEach.call(tmp.querySelectorAll('.anchor-icon'), function(a) { a.remove(); });
+    var text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+    var title = d.title || id;
+    return {
+      id: id, title: title, category: d.category || '', meta: d.meta || '', text: text,
+      hay: (title + ' ' + (d.category || '') + ' ' + (d.meta || '') + ' ' + text).toLowerCase()
+    };
+  });
+  return docSearchCache;
+}
+
+function docHighlight(text, terms) {
+  var html = KJ.escapeHtml(String(text == null ? '' : text));
+  if (!terms || !terms.length) return html;
+  var safe = terms.map(function(t) { return KJ.escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  try { return html.replace(new RegExp('(' + safe.join('|') + ')', 'gi'), '<mark>$1</mark>'); }
+  catch (e) { return html; }
+}
+
+function docSnippet(item, terms) {
+  var text = item.text || '';
+  var lower = text.toLowerCase();
+  var pos = -1;
+  terms.forEach(function(t) {
+    var p = lower.indexOf(t);
+    if (p !== -1 && (pos === -1 || p < pos)) pos = p;
+  });
+  if (pos === -1) {
+    return docHighlight(text.slice(0, 90) + (text.length > 90 ? '…' : ''), terms);
+  }
+  var start = Math.max(0, pos - 30);
+  var end = Math.min(text.length, pos + 90);
+  return (start > 0 ? '…' : '') + docHighlight(text.slice(start, end), terms) + (end < text.length ? '…' : '');
+}
+
+function runDocSearch() {
+  var input = document.getElementById('docSearchInput');
+  var menu = document.getElementById('sidebarMenu');
+  var box = document.getElementById('docSearchResults');
+  var clearBtn = document.getElementById('docSearchClear');
+  var live = document.getElementById('docSearchLive');
+  if (!input || !box || !menu) return;
+  var q = (input.value || '').trim().toLowerCase();
+  if (clearBtn) clearBtn.hidden = !q;
+  if (!q) {
+    box.hidden = true; box.innerHTML = '';
+    menu.hidden = false;
+    if (live) live.textContent = '';
+    return;
+  }
+  menu.hidden = true;
+  box.hidden = false;
+  var terms = q.split(/\s+/).filter(Boolean);
+  var hits = getDocSearchList().filter(function(d) {
+    return terms.every(function(t) { return d.hay.indexOf(t) !== -1; });
+  });
+  hits.sort(function(a, b) {
+    var aT = terms.every(function(t) { return a.title.toLowerCase().indexOf(t) !== -1; }) ? 0 : 1;
+    var bT = terms.every(function(t) { return b.title.toLowerCase().indexOf(t) !== -1; }) ? 0 : 1;
+    return aT - bT;
+  });
+  if (!hits.length) {
+    box.innerHTML = '<div class="doc-search-empty"><i class="fas fa-magnifying-glass"></i>没有找到匹配「' + KJ.escapeHtml(q) + '」的文档，换个关键词试试</div>';
+    if (live) live.textContent = '没有找到匹配的文档';
+    return;
+  }
+  var html = '<div class="doc-search-summary">找到 ' + hits.length + ' 篇文档</div>';
+  hits.slice(0, 15).forEach(function(d) {
+    html += '<button type="button" class="doc-search-item" data-doc="' + d.id + '">'
+      + '<span class="ds-title">' + docHighlight(d.title, terms) + '<span class="ds-cat">' + KJ.escapeHtml(d.category) + '</span></span>'
+      + '<span class="ds-snippet">' + docSnippet(d, terms) + '</span>'
+      + '</button>';
+  });
+  box.innerHTML = html;
+  if (live) live.textContent = '找到 ' + hits.length + ' 篇文档';
+}
+
+(function initDocSearch() {
+  var input = document.getElementById('docSearchInput');
+  var box = document.getElementById('docSearchResults');
+  var clearBtn = document.getElementById('docSearchClear');
+  if (!input || !box) return;
+  function clearSearch() {
+    input.value = '';
+    runDocSearch();
+  }
+  input.addEventListener('input', runDocSearch);
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (input.value) clearSearch();
+      else input.blur();
+      return;
+    }
+    if (e.key === 'Enter') {
+      var first = box.querySelector('.doc-search-item');
+      if (first) { e.preventDefault(); first.click(); }
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var items = Array.prototype.slice.call(box.querySelectorAll('.doc-search-item'));
+      if (!items.length) return;
+      e.preventDefault();
+      var cur = items.indexOf(document.activeElement);
+      var next = cur === -1 ? (e.key === 'ArrowDown' ? 0 : items.length - 1)
+                            : (e.key === 'ArrowDown' ? cur + 1 : cur - 1);
+      if (next < 0) next = items.length - 1;
+      if (next >= items.length) next = 0;
+      items[next].focus();
+    }
+  });
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function() { clearSearch(); input.focus(); });
+  }
+  box.addEventListener('click', function(e) {
+    var btn = e.target.closest ? e.target.closest('.doc-search-item') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-doc');
+    if (!docs[id]) return;
+    clearSearch();
+    input.blur();
+    var el = document.querySelector('.sidebar-link[data-section="' + id + '"]');
+    navigateTo(id, el);
+  });
+  // 快捷键 / 聚焦搜索框（焦点不在输入框内时）
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var ae = document.activeElement;
+    if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
+    e.preventDefault();
+    if (window.innerWidth <= 996 && !document.getElementById('sidebar').classList.contains('open')) {
+      openMobileSidebar();
+    }
+    input.focus();
+  });
+})();
 
 // ====================== 初始化 ======================
 buildSidebar();

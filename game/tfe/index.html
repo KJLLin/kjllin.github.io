@@ -132,11 +132,20 @@ pre, code, .mono, .tile, .score-val {
 /* Three-mode theme toggle */
 
 /* ========== Scores Row ========== */
-.scores { display: flex; gap: 10px; }
-.score-box {
-  flex: 1; background: var(--score-bg);
-  border-radius: var(--radius-sm); padding: 10px 14px; text-align: center;
+/* ========== Scores Row ========== */
+.scores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
+.score-box {
+  background: var(--score-bg);
+  border-radius: var(--radius-sm); padding: 8px 6px; text-align: center;
+  min-width: 0;
+}
+.auth-hint { text-align: center; font-size: 12px; line-height: 1.5; color: var(--text-tertiary); margin-top: -4px; }
+.auth-hint a { color: var(--color-accent-strong); text-decoration: none; }
+.auth-hint a:hover { text-decoration: underline; }
 .score-label {
   font-size: 10px; font-weight: 600; letter-spacing: 1px;
   text-transform: uppercase; color: var(--text-tertiary);
@@ -246,6 +255,8 @@ pre, code, .mono, .tile, .score-val {
   .game-title { font-size: 24px; }
   .score-val { font-size: 18px; }
   .overlay-title { font-size: 24px; }
+  .score-label { font-size: 9.5px; letter-spacing: 0.3px; }
+  .new-game-btn { padding: 9px 14px; font-size: 12px; }
 }
 </style>
 </head>
@@ -281,6 +292,15 @@ pre, code, .mono, .tile, .score-val {
 
 <div class="container">
 
+  <!-- Header -->
+  <div class="header">
+    <div class="title-block">
+      <div class="game-title">2048</div>
+      <div class="game-subtitle">合并数字 · 挑战 2048</div>
+    </div>
+    <button class="new-game-btn" id="newGameBtn">新游戏</button>
+  </div>
+
   <!-- Scores -->
   <div class="scores">
     <div class="score-box">
@@ -299,10 +319,9 @@ pre, code, .mono, .tile, .score-val {
       <div class="score-label">我云最高分</div>
       <div class="score-val" id="myBest">-</div>
     </div>
-    <button class="new-game-btn" id="newGameBtn">新游戏</button>
-    <div id="authHint" style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-tertiary)">
-      <a href="/login/?redirect=/game/tfe/" style="color:var(--accent-strong);text-decoration:none">登录</a> 以同步游戏记录到云端
-    </div>
+  </div>
+  <div id="authHint" class="auth-hint">
+    <a href="/login/?redirect=/game/tfe/">登录</a> 以同步游戏记录到云端
   </div>
 
   <!-- Board -->
