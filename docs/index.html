@@ -669,6 +669,13 @@
     .doc-footer a { color: var(--ifm-color-primary); text-decoration: none; }
     .doc-footer a:hover { text-decoration: underline; }
   </style>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KJLLin">
+  <meta property="og:title" content="帮助文档">
+  <meta property="og:description" content="KJLLin 帮助文档中心 - 游戏、社交、云盘使用指南">
+  <meta property="og:url" content="https://kjllin.dpdns.org/docs/">
+  <meta property="og:image" content="https://kjllin.dpdns.org/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div class="bg-base"></div>
@@ -1503,6 +1510,10 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>恐龙快跑加载修复：</strong>升级版在图片还没加载完就触发回调时会报「onImageLoad is not defined」并卡在启动阶段——现已改为脚本内绑定，冷启动、二次访问与图片加载失败三种情况都能正常开局；图片缺失时会用简单图形代替，不再每帧报错导致画面卡死。</li>'
+      + '<li><strong>断网提示：</strong>全站新增网络状态提示——断网时页面顶部会说明「网络已断开，部分功能暂时不可用」，恢复后自动消失，避免保存、发送等操作静默失败。</li>'
+      + '<li><strong>分享预览：</strong>29 个页面补全了社交分享标签，把链接发到社交平台或聊天软件时会显示标题、简介与封面图。</li>'
+      + '<li><strong>触屏细节：</strong>页脚、面包屑、资料页链接、排行榜入口、文章摘要与 Coil 入口在手机上的点击区域统一补足到 32px 以上。</li>'
       + '<li><strong>云盘批量下载升级：</strong>多选后点「下载」可以选「打包成一个 ZIP」（只触发一次下载，不再被浏览器拦截，中文名与同名文件都处理妥当）或「逐个下载」；底部操作条新增已选总大小，下载过程显示进度并可随时取消。</li>'
       + '<li><strong>云盘多选手感优化：</strong>勾选时不再整表重绘，键盘焦点与滚动位置保持稳定；搜索、排序不会丢掉已选内容，切换空间或管理员目标时自动清空选择，避免跨空间误操作；Esc 现在只关闭弹窗，再按一次才退出多选。</li>'
       + '<li><strong>文档中心搜索：</strong>左侧目录顶部新增搜索框，输入关键词即可匹配文档标题与正文并高亮片段；支持多个关键词、↑ ↓ 选择、回车打开，按 <code>/</code> 键随时聚焦，手机端打开目录同样可用。</li>'

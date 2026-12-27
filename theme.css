@@ -1606,4 +1606,16 @@ body:has(.bg-glow-1) { background-image: none !important; }
   html body .card-action,
   html body .bind-btn { padding-top: 8px; padding-bottom: 8px; }
   .size-btn { min-height: 36px; }
+
+  /* 第三轮：正文与页脚里的小链接补足到 32px 命中区（不改字号与配色） */
+  html body .footer a,
+  html body .breadcrumbs a,
+  html body .info-row .value a,
+  html body .board-foot a {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  html body .breadcrumbs a { padding-left: 4px; padding-right: 4px; }
+  html body #copyLinkBtn { min-height: 34px; }
+  html body .post-excerpt { min-height: 32px; }
 }

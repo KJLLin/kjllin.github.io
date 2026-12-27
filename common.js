@@ -995,8 +995,41 @@
     var style = document.createElement('style');
     style.id = 'kj-common-style';
     // Apple spring entry animation — 使用 spring-bounce 曲线
-    style.textContent = '.kj-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:20px;font-size:14px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.15);animation:kjToastIn .35s cubic-bezier(.25,1.1,.35,1.15);background:var(--color-bg-glass-solid,var(--text-primary,#1d1d1f));color:var(--color-text-primary,var(--bg-body,#f5f5f7));border:1px solid var(--color-border,rgba(0,0,0,0.06))}@keyframes kjToastIn{from{opacity:0;transform:translateX(-50%) translateY(12px) scale(0.96)}}';
+    style.textContent = '.kj-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:20px;font-size:14px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.15);animation:kjToastIn .35s cubic-bezier(.25,1.1,.35,1.15);background:var(--color-bg-glass-solid,var(--text-primary,#1d1d1f));color:var(--color-text-primary,var(--bg-body,#f5f5f7));border:1px solid var(--color-border,rgba(0,0,0,0.06))}@keyframes kjToastIn{from{opacity:0;transform:translateX(-50%) translateY(12px) scale(0.96)}}'
+      + '.kj-netbar{position:fixed;top:0;left:0;right:0;z-index:10000;padding:9px 16px;text-align:center;font-size:13px;line-height:1.4;color:#fff;background:#c9302c;box-shadow:0 2px 10px rgba(0,0,0,.18);animation:kjNetIn .3s cubic-bezier(.25,1.1,.35,1.15) forwards}'
+      + '.kj-netbar--online{background:#1f8f4e}'
+      + '@keyframes kjNetIn{from{transform:translateY(-100%)}to{transform:translateY(0)}}'
+      + '@media (prefers-reduced-motion:reduce){.kj-netbar{animation:none}}';
     document.head.appendChild(style);
+  }
+
+  // ====================== 网络状态提示 ======================
+  /**
+   * 断网时在页面顶部给出明确提示（否则保存 / 发送等操作会静默失败），
+   * 网络恢复后提示自动消失。全站生效，不影响页面原有布局。
+   */
+  function initNetworkStatus() {
+    if (typeof navigator === 'undefined' || !('onLine' in navigator)) return;
+    var bar = null;
+    var OFFLINE_MSG = '网络已断开，部分功能暂时不可用';
+    function show(msg, online) {
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'kj-netbar';
+        bar.setAttribute('role', 'status');
+        bar.setAttribute('aria-live', 'polite');
+        document.body.appendChild(bar);
+      }
+      bar.textContent = msg;
+      bar.className = 'kj-netbar' + (online ? ' kj-netbar--online' : '');
+    }
+    function hide() { if (bar) { bar.remove(); bar = null; } }
+    window.addEventListener('offline', function () { show(OFFLINE_MSG, false); });
+    window.addEventListener('online', function () {
+      show('网络已恢复', true);
+      setTimeout(hide, 2200);
+    });
+    if (navigator.onLine === false) show(OFFLINE_MSG, false);
   }
 
   // ====================== Apple Smooth Scroll ======================
@@ -3286,6 +3319,7 @@
 
   // 回到顶部 / 页面离场淡出
   function initChrome() {
+    try { initNetworkStatus(); } catch (e) {}
     try { initBackToTop(); } catch (e) {}
     try { initPageLeave(); } catch (e) {}
     try { initNavPill(); } catch (e) {}

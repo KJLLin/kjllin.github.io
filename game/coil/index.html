@@ -320,6 +320,10 @@
       border-color: rgba(126, 240, 218, .42);
     }
     .coil-links .coil-login { color: #7e9491; }
+    @media (pointer: coarse) {
+      /* 触屏上入口按钮补足到 32px 以上命中区 */
+      .coil-links a { padding: 9px 14px; }
+    }
 
     /* 轻量 Toast：不引入 theme.css，避免影响原版暗色界面 */
     .coil-toast {
@@ -358,6 +362,13 @@
       body.coil-over #menu .welcome { padding: 10px 15px; }
     }
   </style>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KJLLin">
+  <meta property="og:title" content="Coil 线圈">
+  <meta property="og:description" content="Coil 线圈 —— 用你的轨迹把敌人圈起来的 HTML5 经典小游戏，MIT 开源，原作者 Hakim El Hattab。">
+  <meta property="og:url" content="https://kjllin.dpdns.org/game/coil/">
+  <meta property="og:image" content="https://kjllin.dpdns.org/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a id="coilBack" class="coil-btn" href="/game/" title="返回游戏中心" aria-label="返回游戏中心">←</a>

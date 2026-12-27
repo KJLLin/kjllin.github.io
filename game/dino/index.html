@@ -163,6 +163,13 @@
     </style>
     <script src="/vendor/supabase.min.js"></script>
     <script src="/common.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KJLLin">
+  <meta property="og:title" content="恐龙快跑升级版">
+  <meta property="og:description" content="恐龙快跑升级版 - KJLLin 经典跑酷游戏，支持触屏操作">
+  <meta property="og:url" content="https://kjllin.dpdns.org/game/dino/">
+  <meta property="og:image" content="https://kjllin.dpdns.org/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div class="bg-base"></div>
@@ -217,9 +224,9 @@
     <!-- 预加载恐龙精灵图 -->
     <img id="dinoSpriteSheet" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAAvAgMAAABiRrxWAAAADFBMVEX///9TU1P39/f///+TS9URAAAAAXRSTlMAQObYZgAAAPpJREFUeF7d0jFKRkEMhdGLMM307itNLALyVmHvJuzTDMjdn72E95PGFEZSmeoU4YMMgxhskvQec8YSVFX1NhGcS5ywtbmC8khcZeKq+ZWJ4F8Sr2+ZCErjkJFEfcjAc/6/BMlfcz6xHdhRthYzIZhIHMcTVY1scUUiAphK8CMSPUbieTBhvD9Lj0vyV4wklEGzHpciKGOJoBp7XDcFs4kWxxM7Ey3iZ8JbzASAvMS7XLOJHTTvEkEZSeQl7DMuwVyCasqK5+XzQRYLUJlMbPXjFcn3m8eKBSjWZMJwvGIOvViAzCbUj1VEDoqFOEQGE3SyInJQLOQMJL4B7enP1UbLXJQAAAAASUVORK5CYII=" alt="" aria-hidden="true">
     <!-- 预加载新图片资源 -->
-    <img id="coinImage" src="images/coin.png" alt="" aria-hidden="true" onload="onImageLoad()" onerror="onImageError(this,'coin')">
-    <img id="flyImage" src="images/fly.png" alt="" aria-hidden="true" onload="onImageLoad()" onerror="onImageError(this,'fly')">
-    <img id="xrzImage" src="images/xrz.png" alt="" aria-hidden="true" onload="onImageLoad()" onerror="onImageError(this,'xrz')">
+    <img id="coinImage" src="images/coin.png" alt="" aria-hidden="true">
+    <img id="flyImage" src="images/fly.png" alt="" aria-hidden="true">
+    <img id="xrzImage" src="images/xrz.png" alt="" aria-hidden="true">
 
     <script>
         // ====================== 导航栏 JS ======================
@@ -359,20 +366,64 @@
             if (imagesToLoad <= 0) {
                 imagesToLoad = 0;
                 allImagesLoaded = true;
-                console.log("All images loaded, ready to start game.");
                 if (typeof gameLoop === 'function' && !window.gameStarted) {
                     window.gameStarted = true;
                     resetGame();
                 }
             }
         }
-        
-        function onImageError(img, name) {
-            if (img && img.dataset && img.dataset.loaded === 'done') return;
-            if (img && img.dataset) img.dataset.loaded = 'done';
-            console.warn('Image ' + name + ' failed to load, using fallback');
+
+        // 图片不可用（加载失败 / 尚未完成）时画一个替代图形：
+        // 直接对 broken image 调用 drawImage 会抛错，导致整帧渲染中断、游戏卡死
+        function drawFallback(kind, dx, dy, dw, dh) {
+            ctx.save();
+            if (kind === 'dino') {
+                ctx.fillStyle = isGameOver ? '#8a8a8f' : '#535359';
+                ctx.fillRect(dx, dy, dw, dh);
+            } else if (kind === 'ground') {
+                ctx.fillStyle = '#c7c7cc';
+                ctx.fillRect(dx, dy + dh - 4, dw, 4);
+            } else if (kind === 'cactus') {
+                ctx.fillStyle = '#2f9e44';
+                ctx.fillRect(dx + dw * 0.25, dy, dw * 0.5, dh);
+            } else if (kind === 'ptera') {
+                ctx.fillStyle = '#6b5b95';
+                ctx.beginPath();
+                ctx.ellipse(dx + dw / 2, dy + dh / 2, dw / 2, Math.max(2, dh / 3), 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (kind === 'coin') {
+                ctx.fillStyle = '#f5b301';
+                ctx.beginPath();
+                ctx.arc(dx + dw / 2, dy + dh / 2, dw / 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawImg(img, kind, sx, sy, sw, sh, dx, dy, dw, dh) {
+            if (img && img.complete && img.naturalWidth > 0) {
+                ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+            } else {
+                drawFallback(kind, dx, dy, dw, dh);
+            }
+        }
+
+        // 每张图只计数一次：load / error / 已缓存三种情况都可能触发
+        function markImageSettled(img, name, failed) {
+            if (!img) return;
+            if (img.dataset && img.dataset.loaded === 'done') return;
+            if (img.dataset) img.dataset.loaded = 'done';
+            if (failed) console.warn('Image ' + name + ' failed to load, using fallback');
             onImageLoad();
         }
+
+        // 在脚本内绑定，避免内联 onload 早于函数定义执行而报未定义
+        [['coin', coinImg], ['fly', flyImg], ['xrz', xrzImg]].forEach(function (pair) {
+            var name = pair[0], img = pair[1];
+            if (!img) { onImageLoad(); return; }
+            img.addEventListener('load', function () { markImageSettled(img, name, false); });
+            img.addEventListener('error', function () { markImageSettled(img, name, true); });
+        });
         
         // 超时兜底：5秒后强制开始（即使图片未加载完成）
         setTimeout(function() {
@@ -493,8 +544,8 @@
                     // 游戏结束时，绘制失败帧 (第5帧和第6帧，索引为4和5)
                     // 这里我们选择绘制第5帧作为失败画面 (索引4)
                     // --- 调整源尺寸为 44x47 ---
-                    ctx.drawImage(
-                        dinoSpriteSheetImg,
+                    drawImg(
+                        dinoSpriteSheetImg, 'dino',
                         176, // (frameIndex * frameWidth) -> 4 * 44
                         0,
                         44, // frameWidth
@@ -507,8 +558,8 @@
                 } else {
                     // 正常奔跑时，绘制当前奔跑帧 (前4帧，索引 0, 1, 2, 3)
                     // --- 调整源尺寸为 44x47 ---
-                    ctx.drawImage(
-                        dinoSpriteSheetImg,
+                    drawImg(
+                        dinoSpriteSheetImg, 'dino',
                         dinoAnimationFrame * 44, // 根据当前帧索引计算源X坐标 (44px per frame)
                         0, // 源Y坐标始终为0
                         44, // 每帧的宽度
@@ -593,7 +644,6 @@
                         // 判断条件：X1 > Z1 且 X2 < Z2
                         // 即恐龙的整个身体都在沟壑内部
                         if (dinoX1 >= pitZ1 && dinoX2 <= pitZ2) {
-                             console.log("恐龙完全踏入沟壑！"); // 调试信息
                              // 使用原始地面位置进行判断，确保逻辑一致
                              return true; // 判定失败
                         }
@@ -798,8 +848,8 @@
             }
 
             // 绘制两张地面贴图，一张衔接另一张，形成无缝滚动
-            ctx.drawImage(groundTextureImg, groundX, GROUND_Y, GROUND_TILE_WIDTH, GROUND_HEIGHT); // 绘制在新的Y位置
-            ctx.drawImage(groundTextureImg, groundX + GROUND_TILE_WIDTH, GROUND_Y, GROUND_TILE_WIDTH, GROUND_HEIGHT); // 绘制在新的Y位置
+            drawImg(groundTextureImg, 'ground', 0, 0, groundTextureImg.naturalWidth || GROUND_TILE_WIDTH, groundTextureImg.naturalHeight || GROUND_HEIGHT, groundX, GROUND_Y, GROUND_TILE_WIDTH, GROUND_HEIGHT); // 绘制在新的Y位置
+            drawImg(groundTextureImg, 'ground', 0, 0, groundTextureImg.naturalWidth || GROUND_TILE_WIDTH, groundTextureImg.naturalHeight || GROUND_HEIGHT, groundX + GROUND_TILE_WIDTH, GROUND_Y, GROUND_TILE_WIDTH, GROUND_HEIGHT); // 绘制在新的Y位置
 
             // --- 绘制风粒子 ---
             if (currentWeather === 'windy' && manualWeatherActive) {
@@ -837,10 +887,10 @@
                     // --- 绘制非沟壑障碍物 (使用图片) ---
                     if (o.type === 'cactus') {
                         // --- 绘制仙人掌图片，缩放到判定框的大小 ---
-                        ctx.drawImage(xrzImg, o.x-o.width/2, o.y-o.height, o.width*2, o.height*2);
+                        drawImg(xrzImg, 'cactus', 0, 0, xrzImg.naturalWidth || 1, xrzImg.naturalHeight || 1, o.x-o.width/2, o.y-o.height, o.width*2, o.height*2);
                     } else if (o.type === 'ptera') {
                         // --- 绘制翼龙图片，缩放到判定框的大小 (增加50%) ---
-                        ctx.drawImage(flyImg, o.x-o.width/2, o.y-o.height/2, o.width*2, o.height*2);
+                        drawImg(flyImg, 'ptera', 0, 0, flyImg.naturalWidth || 1, flyImg.naturalHeight || 1, o.x-o.width/2, o.y-o.height/2, o.width*2, o.height*2);
                     }
 
                     // --- 检测与其他障碍物的碰撞 ---
@@ -851,7 +901,6 @@
                         height: dino.height
                     };
                     if (checkCollision(dinoRect, o)) {
-                        console.log("碰撞到障碍物！"); // 调试信息
                         isGameOver = true;
                     }
                 }
@@ -888,7 +937,7 @@
                 c.x -= gameSpeed;
 
                 // --- 绘制金币图片，缩放到直径为 radius*2 的大小 (增加50%) ---
-                ctx.drawImage(coinImg, c.x - c.radius, c.y - c.radius, c.radius * 2, c.radius * 2);
+                drawImg(coinImg, 'coin', 0, 0, coinImg.naturalWidth || 1, coinImg.naturalHeight || 1, c.x - c.radius, c.y - c.radius, c.radius * 2, c.radius * 2);
 
                 const dx = dino.x + dino.width/2 - c.x;
                 const dy = dino.y + dino.height/2 - c.y;
@@ -979,7 +1028,6 @@
         function resetGame() {
             // 等待图片加载完成再开始
             if (!allImagesLoaded) {
-                 console.log("Waiting for images to load...");
                  setTimeout(resetGame, 100); // 100ms后再次尝试
                  return;
             }
@@ -1081,9 +1129,10 @@
         }, { passive: true });
 
         // 开始游戏
-        // 处理已缓存的图片（onload 不会再次触发），必须在所有 let 变量声明之后
-        [coinImg, flyImg, xrzImg].forEach(function(img) {
-            if (img.complete && img.naturalWidth > 0) onImageLoad();
+        // 处理脚本执行前就已加载完的图片（load 事件不会再触发），必须在所有 let 变量声明之后
+        [['coin', coinImg], ['fly', flyImg], ['xrz', xrzImg]].forEach(function (pair) {
+            var img = pair[1];
+            if (img && img.complete) markImageSettled(img, pair[0], img.naturalWidth === 0);
         });
         resetGame(); // 使用resetGame来初始化并启动游戏
     </script>
