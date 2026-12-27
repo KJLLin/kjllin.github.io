@@ -1012,6 +1012,22 @@
     if (typeof navigator === 'undefined' || !('onLine' in navigator)) return;
     var bar = null;
     var OFFLINE_MSG = '网络已断开，部分功能暂时不可用';
+    // 顶部有固定导航时，把横幅放到导航下方，避免把菜单盖住
+    function placeBar() {
+      if (!bar) return;
+      var top = 0;
+      try {
+        var nav = document.querySelector('.top-menu');
+        if (nav) {
+          var cs = getComputedStyle(nav);
+          if (cs.position === 'fixed' || cs.position === 'sticky') {
+            var r = nav.getBoundingClientRect();
+            if (r.bottom > 0 && r.bottom < window.innerHeight) top = Math.round(r.bottom);
+          }
+        }
+      } catch (e) {}
+      bar.style.top = top + 'px';
+    }
     function show(msg, online) {
       if (!bar) {
         bar = document.createElement('div');
@@ -1019,11 +1035,18 @@
         bar.setAttribute('role', 'status');
         bar.setAttribute('aria-live', 'polite');
         document.body.appendChild(bar);
+        window.addEventListener('resize', placeBar);
       }
       bar.textContent = msg;
       bar.className = 'kj-netbar' + (online ? ' kj-netbar--online' : '');
+      placeBar();
     }
-    function hide() { if (bar) { bar.remove(); bar = null; } }
+    function hide() {
+      if (!bar) return;
+      window.removeEventListener('resize', placeBar);
+      bar.remove();
+      bar = null;
+    }
     window.addEventListener('offline', function () { show(OFFLINE_MSG, false); });
     window.addEventListener('online', function () {
       show('网络已恢复', true);
