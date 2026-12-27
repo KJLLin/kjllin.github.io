@@ -857,7 +857,7 @@ var docs = {
       + '<div class="card-grid">'
       + '<a class="feature-card" href="/game/"><div class="fc-icon"><i class="fas fa-gamepad"></i></div><h4>游戏中心</h4><p>恐龙快跑、2048、贪吃蛇、舒尔特方格、石头剪刀布</p></a>'
       + '<a class="feature-card" href="/chat/"><div class="fc-icon"><i class="fas fa-envelope"></i></div><h4>站内信</h4><p>私密对话，支持在线状态与实时通知</p></a>'
-      + '<a class="feature-card" href="/cloud/"><div class="fc-icon"><i class="fas fa-cloud"></i></div><h4>资源云盘</h4><p>上传、分享文件，支持批量下载</p></a>'
+      + '<a class="feature-card" href="/cloud/"><div class="fc-icon"><i class="fas fa-cloud"></i></div><h4>资源云盘</h4><p>上传、转存、分享，多选打包下载</p></a>'
       + '<a class="feature-card" href="/discuss/"><div class="fc-icon"><i class="fas fa-comments"></i></div><h4>文章广场</h4><p>写文章交流，支持 Markdown 与代码高亮</p></a>'
       + '<a class="feature-card" href="/notifications/"><div class="fc-icon"><i class="fas fa-bell"></i></div><h4>通知中心</h4><p>站内信、点赞、关注动态集中提醒</p></a>'
       + '<a class="feature-card" href="/u/"><div class="fc-icon"><i class="fas fa-circle-user"></i></div><h4>个人主页</h4><p>独立网址的专属展示页，分享给好友</p></a>'
@@ -1254,7 +1254,7 @@ var docs = {
     title: '资源云盘',
     category: '云盘',
     meta: '上传、转存、分享与 50MB 私有空间',
-    toc: [['公共空间与私有空间', 'spaces'], ['上传文件', 'upload'], ['从链接转存', 'transfer'], ['文件管理', 'manage'], ['在线预览', 'preview'], ['分享给好友', 'share']],
+    toc: [['公共空间与私有空间', 'spaces'], ['上传文件', 'upload'], ['从链接转存', 'transfer'], ['文件管理', 'manage'], ['多选与批量下载', 'batch'], ['在线预览', 'preview'], ['分享给好友', 'share']],
     content: '<p>资源云盘提供文件上传、管理和分享功能，分为<strong>公共空间</strong>和<strong>私有空间</strong>两个独立区域。</p>'
       + '<h2 id="spaces">公共空间与私有空间<a href="#spaces" class="anchor-icon">#</a></h2>'
       + '<ul><li><strong>公共空间</strong> — 所有登录用户共享，文件可通过公开 URL 访问，适合分享</li>'
@@ -1282,7 +1282,15 @@ var docs = {
       + '<li>中文文件名会完整保留：存储层使用编码路径，下载时还原为原始文件名与后缀</li>'
       + '<li>公共空间按上传者分目录展示；私有空间只显示你自己的文件——<strong>管理员默认也只看自己的</strong>，在顶部输入对方<strong>邮箱或手机号</strong>后才查看该用户的文件，看完可一键返回</li>'
       + '<li>顶部的排序按钮在<strong>最近更新 / 名称 / 大小</strong>之间循环，选择记在本机，换页面也保持</li>'
-      + '<li>点「选择」进入多选：点行内任意位置勾选，底部操作条可以<strong>全选、批量下载、批量删除</strong>；只能删除自己上传的文件，管理员除外</li></ul>'
+      + '<li>点「选择」进入多选：点行内任意位置勾选，底部操作条显示<strong>已选数量与总大小</strong>，可以<strong>全选 / 清空、批量下载、批量删除</strong>；只能删除自己上传的文件，管理员除外</li>'
+      + '<li>多选支持键盘操作：<code>Tab</code> 移到勾选圈后按<strong>空格 / 回车</strong>切换，<code>Esc</code> 退出多选；搜索、排序都不会丢掉已选内容</li></ul>'
+      + '<h2 id="batch">多选与批量下载<a class="anchor-icon" href="#batch">#</a></h2>'
+      + '<p>选中多个文件后点底部的「<strong>下载</strong>」，可以选择两种方式：</p>'
+      + '<ul>'
+      + '<li><strong>打包成一个 ZIP</strong>（推荐）— 只触发一次下载，不会被浏览器当成多个下载拦截；同名文件会自动加上「(2)」「(3)」后缀，中文文件名完整保留</li>'
+      + '<li><strong>逐个下载</strong> — 保持原始文件，适合体积很大的文件</li>'
+      + '</ul>'
+      + '<div class="admonition admonition--note"><span class="admonition-icon"><i class="fas fa-circle-info"></i></span><div class="admonition-content"><span class="admonition-heading">说明</span><p>只选一个文件时直接下载，不弹窗。ZIP 在浏览器里打包（不压缩，所以很快），总大小超过 600MB 或单个文件超过 300MB 时会提示改用逐个下载；下载过程中可以随时取消，已完成的进度会显示在弹窗里。</p></div></div>'
       + '<h2 id="preview">在线预览<a href="#preview" class="anchor-icon">#</a></h2>'
       + '<p>点文件右侧的<strong>眼睛</strong>图标即可全屏预览，不必先下载：</p>'
       + '<ul>'
@@ -1495,6 +1503,8 @@ var docs = {
     toc: [['2026 年 12 月', '2026-12'], ['2026 年 11 月', '2026-11'], ['2026 年 10 月', '2026-10'], ['2026 年 8 月', '2026-08'], ['2026 年 7 月', '2026-07']],
     content: '<h2 id="2026-12">2026 年 12 月<a href="#2026-12" class="anchor-icon">#</a></h2>'
       + '<ul>'
+      + '<li><strong>云盘批量下载升级：</strong>多选后点「下载」可以选「打包成一个 ZIP」（只触发一次下载，不再被浏览器拦截，中文名与同名文件都处理妥当）或「逐个下载」；底部操作条新增已选总大小，下载过程显示进度并可随时取消。</li>'
+      + '<li><strong>云盘多选手感优化：</strong>勾选时不再整表重绘，键盘焦点与滚动位置保持稳定；搜索、排序不会丢掉已选内容，切换空间或管理员目标时自动清空选择，避免跨空间误操作；Esc 现在只关闭弹窗，再按一次才退出多选。</li>'
       + '<li><strong>文档中心搜索：</strong>左侧目录顶部新增搜索框，输入关键词即可匹配文档标题与正文并高亮片段；支持多个关键词、↑ ↓ 选择、回车打开，按 <code>/</code> 键随时聚焦，手机端打开目录同样可用。</li>'
       + '<li><strong>2048 界面修复：</strong>之前分数区把「新游戏」按钮和登录提示挤在同一行导致整块变形——现在标题与「新游戏」回到顶部，四个分数并排显示，登录提示单独一行。</li>'
       + '<li><strong>细节打磨：</strong>游戏中心收藏星标在触屏上扩大点击区；站内信分享页的搜索框整行可点；文档搜索结果里的高亮文字对比度调整到更清晰。</li>'

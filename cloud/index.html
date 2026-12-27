@@ -338,7 +338,10 @@
     }
 
     /* ====================== 分享方式选择弹窗 ====================== */
-    .share-file { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; word-break: break-all; }
+    .share-file { font-size: 13px; color: #5c5c63; margin-bottom: 14px; word-break: break-all; }
+    [data-theme="dark"] .share-file { color: #a8a8ad; }
+    .dl-progress .upload-progress-text { color: #5c5c63; }
+    [data-theme="dark"] .dl-progress .upload-progress-text { color: #a8a8ad; }
     .share-opts { display: flex; flex-direction: column; gap: 10px; }
     .share-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-mica); background: var(--bg-mica); color: var(--text-primary); font-family: inherit; text-align: left; cursor: pointer; transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--duration-instant) var(--spring-default); }
     .share-opt:hover { border-color: var(--accent); background: var(--accent-glow); }
@@ -347,6 +350,14 @@
     .share-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .share-opt-text strong { font-size: 14px; font-weight: 600; }
     .share-opt-text small { font-size: 12px; color: var(--text-tertiary); line-height: 1.4; }
+    .dl-progress { margin-top: 14px; }
+    .dl-progress.hidden { display: none; }
+    .sel-count #selSize { color: var(--color-text-tertiary); margin-left: 4px; font-variant-numeric: tabular-nums; }
+    .sel-btn[aria-busy="true"] { opacity: .55; pointer-events: none; }
+    @media (pointer: coarse) {
+      /* 触屏上勾选圈放大，减少误触（整行也可点） */
+      .file-item .sel-check { width: 32px; height: 32px; font-size: 13px; }
+    }
 
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 24px; border-radius: 20px; font-size: 14px; z-index: 300; background: var(--text-primary); color: var(--bg-body); box-shadow: 0 4px 16px rgba(0,0,0,0.15); animation: toastIn 0.3s var(--bounce); }
@@ -474,7 +485,7 @@
       <input type="file" id="fileInput" multiple hidden>
       <input type="text" class="search-box" id="searchBox" placeholder="搜索文件..." aria-label="搜索文件">
       <button class="btn btn-outline" id="sortBtn" title="切换排序方式"><i class="fas fa-list"></i> <span id="sortLabel">最近更新</span></button>
-      <button class="btn btn-outline" id="selectBtn" title="多选文件"><i class="fas fa-check-double"></i> 选择</button>
+      <button class="btn btn-outline" id="selectBtn" type="button" title="多选文件，可批量下载或删除" aria-pressed="false"><i class="fas fa-check-double"></i> 选择</button>
       <button class="btn btn-outline" id="refreshBtn"><i class="fas fa-arrows-rotate"></i> 刷新</button>
       <button class="btn btn-outline" id="transferLinkBtn" type="button" title="把链接里的文件保存到当前空间里我的云盘"><i class="fas fa-link"></i> 从链接转存</button>
       <div class="storage-info">
@@ -554,11 +565,39 @@
 
 <!-- 多选操作条 -->
 <div class="sel-bar" id="selBar" role="toolbar" aria-label="已选文件操作">
-  <span class="sel-count"><b id="selCount">0</b> 项</span>
+  <span class="sel-count" aria-live="polite"><b id="selCount">0</b> 项<span id="selSize"></span></span>
   <button type="button" class="sel-btn" id="selAllBtn">全选</button>
-  <button type="button" class="sel-btn" id="selDownloadBtn"><i class="fas fa-download"></i> 下载</button>
-  <button type="button" class="sel-btn danger" id="selDeleteBtn"><i class="fas fa-trash"></i> 删除</button>
+  <button type="button" class="sel-btn" id="selDownloadBtn" title="下载所选文件"><i class="fas fa-download"></i> 下载</button>
+  <button type="button" class="sel-btn danger" id="selDeleteBtn" title="删除所选文件"><i class="fas fa-trash"></i> 删除</button>
   <button type="button" class="sel-btn ghost" id="selCancelBtn">取消</button>
+</div>
+
+<!-- 批量下载方式选择 -->
+<div id="dlModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dlModalTitle" style="z-index:256">
+  <div class="preview-card link-card share-card">
+    <h3 id="dlModalTitle" class="link-title">下载所选文件</h3>
+    <p class="share-file" id="dlSummary"></p>
+    <div class="share-opts" id="dlOpts">
+      <button type="button" class="share-opt" id="dlZipBtn">
+        <span class="share-opt-icon"><i class="fas fa-file-zipper"></i></span>
+        <span class="share-opt-text"><strong>打包成一个 ZIP</strong><small id="dlZipDesc">只下载一次，不会被浏览器拦截</small></span>
+      </button>
+      <button type="button" class="share-opt" id="dlEachBtn">
+        <span class="share-opt-icon"><i class="fas fa-file-arrow-down"></i></span>
+        <span class="share-opt-text"><strong>逐个下载</strong><small>保持原始文件，适合超大文件</small></span>
+      </button>
+    </div>
+    <div class="dl-progress hidden" id="dlProgress">
+      <div class="upload-progress-text">
+        <span id="dlProgressLabel">正在准备…</span>
+        <span id="dlProgressPercent">0%</span>
+      </div>
+      <div class="upload-progress-bar"><div class="upload-progress-fill" id="dlProgressFill"></div></div>
+    </div>
+    <div class="link-actions">
+      <button type="button" class="btn btn-outline" id="dlCancelBtn">取消</button>
+    </div>
+  </div>
 </div>
 
   <script src="/vendor/supabase.min.js"></script>
@@ -1073,34 +1112,63 @@
     let selecting = false;
     const selected = new Set();
 
+    /** 选中的文件（以缓存列表为准，不受搜索过滤影响） */
+    function selectedRows() {
+      return cachedFiles.filter(f => selected.has(f.name));
+    }
+
+    /** 丢弃已经不存在的选中项（例如刷新后被删掉的文件） */
+    function pruneSelection() {
+      if (!selected.size) return;
+      const valid = new Set(cachedFiles.map(f => f.name));
+      let changed = false;
+      Array.from(selected).forEach(p => { if (!valid.has(p)) { selected.delete(p); changed = true; } });
+      if (changed) syncAllRows();
+    }
+
+    /** 只同步行的选中样式，不整表重渲染（保住键盘焦点与滚动位置） */
+    function syncRowSelection(row, path) {
+      if (!row) return;
+      const on = selected.has(path);
+      row.classList.toggle('is-selected', on);
+      const chk = row.querySelector('.sel-check');
+      if (chk) chk.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function syncAllRows() {
+      document.querySelectorAll('#fileList .file-item').forEach(r => syncRowSelection(r, r.dataset.path));
+    }
+
     function updateSelBar() {
-      const n = selected.size;
+      const rows = selectedRows();
+      const n = rows.length;
       $('#selCount').textContent = n;
+      const total = rows.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+      const sizeEl = $('#selSize');
+      if (sizeEl) sizeEl.textContent = n ? ' · ' + formatSize(total) : '';
       $('#selDownloadBtn').disabled = n === 0;
       $('#selDeleteBtn').disabled = n === 0;
       const all = previewList.length > 0 && previewList.every(x => selected.has(x.path));
       $('#selAllBtn').textContent = all ? '清空' : '全选';
+      const dlBtn = $('#selDownloadBtn');
+      if (dlBtn) dlBtn.setAttribute('aria-label', n ? '下载所选的 ' + n + ' 个文件' : '下载所选文件');
     }
 
-    function setSelecting(on) {
+    function setSelecting(on, keep) {
       selecting = !!on;
-      selected.clear();
+      if (!keep) selected.clear();
       document.body.classList.toggle('is-selecting', selecting);
       $('#selBar').classList.toggle('is-on', selecting);
       $('#selectBtn').classList.toggle('active', selecting);
-      renderFiles(false);
+      $('#selectBtn').setAttribute('aria-pressed', selecting ? 'true' : 'false');
+      if (selecting) renderFiles(false); else syncAllRows();
       updateSelBar();
     }
 
-    async function downloadSelected() {
-      const items = previewList.filter(x => selected.has(x.path));
-      if (!items.length) return;
-      KJ.toast('开始导出 ' + items.length + ' 个文件');
-      for (const it of items) {
-        const url = await getFileUrl(it.path);
-        if (url) downloadFile(url, it.name);
-        await new Promise(r => setTimeout(r, 420));   // 间隔一点，避免浏览器把连续下载当成弹窗拦截
-      }
+    function toggleRow(path, row) {
+      if (selected.has(path)) selected.delete(path); else selected.add(path);
+      syncRowSelection(row, path);
+      updateSelBar();
     }
 
     async function deleteSelected() {
@@ -1118,6 +1186,279 @@
         await loadAndRender();
       } catch (e) {
         KJ.toast('删除失败：' + (e.message || '请稍后重试'));
+      }
+    }
+
+    // ====================== 批量下载（ZIP 打包 / 逐个） ======================
+    // 单文件直接下载；多文件给两种方式：打包成一个 ZIP（只触发一次下载，不会被浏览器拦截）
+    // 或逐个下载（保留原始文件，适合超大文件）。ZIP 用纯前端 store（不压缩）方式生成。
+    var ZIP_MAX_TOTAL = 600 * 1024 * 1024;   // 打包总大小上限，超出请改用逐个下载
+    var ZIP_MAX_FILE = 300 * 1024 * 1024;    // 单文件上限（ZIP 不压缩，全部读进内存）
+    var _dl = { busy: false, abort: null, prevFocus: null };
+
+    var _crcTable = (function () {
+      var t = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(u8) {
+      var c = 0xFFFFFFFF;
+      for (var i = 0; i < u8.length; i++) c = _crcTable[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function dosDateTime(d) {
+      var yr = Math.max(1980, d.getFullYear());
+      return {
+        time: ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF,
+        date: (((yr - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF
+      };
+    }
+
+    // 同名文件去重：a.txt / a (2).txt / a (3).txt
+    function uniqueZipName(name, used) {
+      var base = String(name || '文件').replace(/[\\/:*?"<>|\r\n]/g, '_').trim() || '文件';
+      if (!used[base]) { used[base] = 1; return base; }
+      var dot = base.lastIndexOf('.');
+      var stem = dot > 0 ? base.slice(0, dot) : base;
+      var ext = dot > 0 ? base.slice(dot) : '';
+      var n = 2;
+      while (used[stem + ' (' + n + ')' + ext]) n++;
+      var out = stem + ' (' + n + ')' + ext;
+      used[out] = 1;
+      return out;
+    }
+
+    // entries: [{ name, data: Uint8Array, date }]
+    function buildZipBlob(entries) {
+      var enc = new TextEncoder();
+      var parts = [];
+      var central = [];
+      var offset = 0;
+      entries.forEach(function (e) {
+        var nameBytes = enc.encode(e.name);
+        var dt = dosDateTime(e.date || new Date());
+        var crc = crc32(e.data);
+        var size = e.data.length;
+
+        var lh = new Uint8Array(30 + nameBytes.length);
+        var lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);            // version needed
+        lv.setUint16(6, 0x0800, true);        // UTF-8 文件名
+        lv.setUint16(8, 0, true);             // method: store
+        lv.setUint16(10, dt.time, true);
+        lv.setUint16(12, dt.date, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+        parts.push(lh, e.data);
+
+        var ch = new Uint8Array(46 + nameBytes.length);
+        var cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dt.time, true);
+        cv.setUint16(14, dt.date, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        central.push(ch);
+
+        offset += lh.length + size;
+      });
+
+      var cdSize = central.reduce(function (n, c) { return n + c.length; }, 0);
+      var eocd = new Uint8Array(22);
+      var ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
+    }
+
+    function saveBlob(blob, name) {
+      var obj = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = obj;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(obj); }, 30000);
+    }
+
+    function dlSetProgress(label, percent) {
+      var l = $('#dlProgressLabel'), p = $('#dlProgressPercent'), f = $('#dlProgressFill');
+      if (l) l.textContent = label;
+      if (p) p.textContent = Math.round(percent) + '%';
+      if (f) f.style.width = Math.max(0, Math.min(100, percent)) + '%';
+    }
+
+    function dlSetBusy(on) {
+      _dl.busy = !!on;
+      var opts = $('#dlOpts'), prog = $('#dlProgress'), cancel = $('#dlCancelBtn');
+      if (opts) opts.classList.toggle('hidden', on);
+      if (prog) prog.classList.toggle('hidden', !on);
+      if (cancel) cancel.textContent = on ? '取消下载' : '取消';
+      var btn = $('#selDownloadBtn');
+      if (btn) btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    }
+
+    function openDownloadModal() {
+      var rows = selectedRows();
+      if (!rows.length) { KJ.toast('请先选择要下载的文件'); return; }
+      // 只有一个文件：直接下，不必多问一次
+      if (rows.length === 1) {
+        var only = rows[0];
+        getFileUrl(only.name).then(function (url) {
+          if (url) downloadFile(url, parseDisplayName(only.name));
+        });
+        return;
+      }
+      var m = $('#dlModal');
+      if (!m) return;
+      var total = rows.reduce(function (n, f) { return n + (Number(f.size) || 0); }, 0);
+      $('#dlSummary').textContent = '已选 ' + rows.length + ' 个文件 · 共 ' + formatSize(total);
+      var tooBig = total > ZIP_MAX_TOTAL;
+      var zipBtn = $('#dlZipBtn');
+      zipBtn.disabled = tooBig;
+      zipBtn.style.opacity = tooBig ? '0.5' : '';
+      $('#dlZipDesc').textContent = tooBig
+        ? '总大小超过 ' + formatSize(ZIP_MAX_TOTAL) + '，请改用逐个下载'
+        : '只下载一次，不会被浏览器拦截';
+      _dl.prevFocus = document.activeElement;
+      dlSetBusy(false);
+      m.classList.remove('hidden');
+      setTimeout(function () { if (!tooBig) zipBtn.focus(); else $('#dlEachBtn').focus(); }, 30);
+    }
+
+    function closeDownloadModal() {
+      var m = $('#dlModal');
+      if (!m) return;
+      if (_dl.busy && _dl.abort) { try { _dl.abort.abort(); } catch (e) {} }
+      m.classList.add('hidden');
+      dlSetBusy(false);
+      if (_dl.prevFocus && _dl.prevFocus.focus) {
+        try { _dl.prevFocus.focus(); } catch (e) {}
+      }
+      _dl.prevFocus = null;
+    }
+
+    // 逐个下载：保留原始文件，串行 + 间隔，避免被当成弹窗拦截
+    async function downloadEachSelected() {
+      var rows = selectedRows();
+      if (!rows.length) return;
+      var ctrl = new AbortController();
+      _dl.abort = ctrl;
+      dlSetBusy(true);
+      var ok = 0, failed = [];
+      try {
+        for (var i = 0; i < rows.length; i++) {
+          if (ctrl.signal.aborted) break;
+          var f = rows[i];
+          var name = parseDisplayName(f.name);
+          dlSetProgress('正在下载 ' + (i + 1) + '/' + rows.length + ' · ' + name, (i / rows.length) * 100);
+          try {
+            var url = await getFileUrl(f.name);
+            if (!url) throw new Error('no url');
+            var res = await fetch(url, { credentials: 'omit', signal: ctrl.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            saveBlob(await res.blob(), name);
+            ok++;
+          } catch (e) {
+            if (ctrl.signal.aborted) break;
+            failed.push(name);
+          }
+          await new Promise(function (r) { setTimeout(r, 380); });
+        }
+      } finally {
+        dlSetBusy(false);
+        _dl.abort = null;
+      }
+      if (ctrl.signal.aborted) { KJ.toast('已取消下载'); return; }
+      closeDownloadModal();
+      if (failed.length) KJ.toast('已下载 ' + ok + ' 个，' + failed.length + ' 个失败：' + failed.slice(0, 2).join('、'), 5000);
+      else KJ.toast('已下载 ' + ok + ' 个文件');
+    }
+
+    // 打包成一个 ZIP
+    async function downloadZipSelected() {
+      var rows = selectedRows();
+      if (!rows.length) return;
+      var total = rows.reduce(function (n, f) { return n + (Number(f.size) || 0); }, 0);
+      if (total > ZIP_MAX_TOTAL) { KJ.toast('总大小超过 ' + formatSize(ZIP_MAX_TOTAL) + '，请改用逐个下载'); return; }
+      var ctrl = new AbortController();
+      _dl.abort = ctrl;
+      dlSetBusy(true);
+      var entries = [], used = {}, failed = [], done = 0;
+      try {
+        for (var i = 0; i < rows.length; i++) {
+          if (ctrl.signal.aborted) break;
+          var f = rows[i];
+          var name = parseDisplayName(f.name);
+          dlSetProgress('正在读取 ' + (i + 1) + '/' + rows.length + ' · ' + name, total ? (done / total) * 100 : (i / rows.length) * 100);
+          if ((Number(f.size) || 0) > ZIP_MAX_FILE) { failed.push(name + '（超过 ' + formatSize(ZIP_MAX_FILE) + '）'); continue; }
+          try {
+            var url = await getFileUrl(f.name);
+            if (!url) throw new Error('no url');
+            var res = await fetch(url, { credentials: 'omit', signal: ctrl.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var buf = await res.arrayBuffer();
+            var u8 = new Uint8Array(buf);
+            entries.push({
+              name: uniqueZipName(name, used),
+              data: u8,
+              date: new Date(f.updated || f.created || Date.now())
+            });
+            done += u8.length;
+          } catch (e) {
+            if (ctrl.signal.aborted) break;
+            failed.push(name);
+          }
+        }
+        if (ctrl.signal.aborted) { KJ.toast('已取消下载'); return; }
+        if (!entries.length) { KJ.toast('没有可下载的文件' + (failed.length ? '（' + failed.length + ' 个读取失败）' : ''), 4500); return; }
+        dlSetProgress('正在打包…', 100);
+        var stamp = new Date();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        var zipName = 'KJLLin-' + (isPrivateSpace() ? '私有云盘' : '公共云盘') + '-' +
+          stamp.getFullYear() + pad(stamp.getMonth() + 1) + pad(stamp.getDate()) + '-' +
+          pad(stamp.getHours()) + pad(stamp.getMinutes()) + '.zip';
+        saveBlob(buildZipBlob(entries), zipName);
+        closeDownloadModal();
+        if (failed.length) KJ.toast('已打包 ' + entries.length + ' 个文件，' + failed.length + ' 个失败：' + failed.slice(0, 2).join('、'), 5000);
+        else KJ.toast('已打包下载 ' + entries.length + ' 个文件');
+      } finally {
+        dlSetBusy(false);
+        _dl.abort = null;
       }
     }
 
@@ -1183,6 +1524,7 @@
         if (seq !== _loadSeq || space !== currentSpace) return;
         cachedFiles = files;
         renderFiles(true);   // 仅首次加载播放进场动画
+        if (selecting) { pruneSelection(); updateSelBar(); }
         if (isPrivateSpace()) refreshQuota();
         focusLinkedFile();
       } catch(e) {
@@ -1525,10 +1867,7 @@
         const row = e.target.closest('.file-item');
         if (!row || !row.dataset.path) return;
         e.preventDefault();
-        const p = row.dataset.path;
-        if (selected.has(p)) selected.delete(p); else selected.add(p);
-        renderFiles(false);
-        updateSelBar();
+        toggleRow(row.dataset.path, row);
         return;
       }
       const btn = e.target.closest('button');
@@ -1583,11 +1922,35 @@
       const all = previewList.length > 0 && previewList.every(x => selected.has(x.path));
       selected.clear();
       if (!all) previewList.forEach(x => selected.add(x.path));
-      renderFiles(false);
+      syncAllRows();
       updateSelBar();
     });
-    $('#selDownloadBtn').addEventListener('click', downloadSelected);
+    $('#selDownloadBtn').addEventListener('click', openDownloadModal);
+    var _dlModal = $('#dlModal');
+    if (_dlModal) {
+      $('#dlZipBtn').addEventListener('click', downloadZipSelected);
+      $('#dlEachBtn').addEventListener('click', downloadEachSelected);
+      $('#dlCancelBtn').addEventListener('click', closeDownloadModal);
+      _dlModal.addEventListener('click', function (e) { if (e.target === _dlModal && !_dl.busy) closeDownloadModal(); });
+      document.addEventListener('keydown', function (e) {
+        if (_dlModal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeDownloadModal(); return; }
+        if (e.key === 'Tab' && !_dl.busy) {
+          var items = _dlModal.querySelectorAll('button:not([disabled]), a[href], input');
+          if (!items.length) return;
+          var first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+    }
     $('#selDeleteBtn').addEventListener('click', deleteSelected);
+    // Esc 退出多选：弹窗打开时不抢（弹窗自己会 preventDefault 并消费这次按键）
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !selecting || e.defaultPrevented) return;
+      if (document.querySelector('.overlay:not(.hidden)')) return;
+      setSelecting(false);
+    });
     $('#searchBox').addEventListener('input', function(){ renderFiles(false); });
 
     // ====================== 复制链接 / 从链接转存 ======================
@@ -1871,7 +2234,7 @@
       _shareModal.addEventListener('click', function (e) { if (e.target === _shareModal) closeShareModal(); });
       document.addEventListener('keydown', function (e) {
         if (_shareModal.classList.contains('hidden')) return;
-        if (e.key === 'Escape') { closeShareModal(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); closeShareModal(); return; }
         if (e.key === 'Tab') {
           var items = _shareModal.querySelectorAll('button, a[href], input');
           if (!items.length) return;
@@ -1895,7 +2258,7 @@
       _linkModal.addEventListener('click', function (e) { if (e.target === _linkModal) closeLinkModal(); });
       document.addEventListener('keydown', function (e) {
         if (_linkModal.classList.contains('hidden')) return;
-        if (e.key === 'Escape') { closeLinkModal(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); closeLinkModal(); return; }
         if (e.key === 'Tab') {
           var items = _linkModal.querySelectorAll('input, button, a[href]');
           if (!items.length) return;
@@ -1971,6 +2334,7 @@
         if (!data) { KJ.toast('未找到该用户（请输入注册邮箱或手机号）'); return; }
         adminTarget = { id: data.id, nick: data.nick || '' };
         linkedFile = null;
+        if (selecting) setSelecting(false);
         $('#searchBox').value = '';
         updateSpaceUI();
         updateAdminManageUI();
@@ -1983,6 +2347,7 @@
     function adminClearTarget() {
       adminTarget = null;
       linkedFile = null;
+      if (selecting) setSelecting(false);
       const input = document.getElementById('adminEmailInput');
       if (input) input.value = '';
       updateSpaceUI();
@@ -2004,6 +2369,7 @@
       if (space === currentSpace) return;
       currentSpace = space;
       linkedFile = null;
+      if (selecting) setSelecting(false);
       document.querySelectorAll('.space-tab').forEach(t => t.classList.toggle('active', t.dataset.space === space));
       $('#searchBox').value = '';
       updateSpaceUI();
@@ -2088,7 +2454,7 @@
       $('#captchaModal').classList.add('hidden');
       if(_cloudWidgetId!==null){try{if(typeof hcaptcha!=='undefined')hcaptcha.reset(_cloudWidgetId)}catch(_){}}
     }
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !$('#captchaModal').classList.contains('hidden')){ $('#captchaCancelBtn').click(); } });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !$('#captchaModal').classList.contains('hidden')){ e.preventDefault(); $('#captchaCancelBtn').click(); } });
     $('#captchaCancelBtn').addEventListener('click',()=>{
       $('#captchaModal').classList.add('hidden');
       if(_captchaResolve){_captchaResolve(false);_captchaResolve=null;}
