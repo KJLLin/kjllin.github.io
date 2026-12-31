@@ -347,13 +347,13 @@
     .widget-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: 156px;
-      gap: 16px;
+      grid-auto-rows: 172px;
+      gap: 18px;
     }
     /* 首屏骨架：在 JS 渲染真实小组件之前占住网格高度，避免整块内容下移 */
     .widget.home-skel { pointer-events: none; }
     .home-skel .sk-ico {
-      width: 46px; height: 46px; border-radius: 14px;
+      width: 44px; height: 44px; border-radius: 11px;
       background: linear-gradient(90deg, rgba(120,120,128,.10) 25%, rgba(120,120,128,.20) 37%, rgba(120,120,128,.10) 63%);
       background-size: 400% 100%;
       animation: shimmer 1.5s linear infinite;
@@ -375,129 +375,117 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px;
-      border-radius: 24px;
-      /* 比全局玻璃更实一点：小组件下面就是彩色光斑，
-         太透会把颜色带上卡片，显脏。 */
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid var(--color-border);
-      border-top-color: rgba(255, 255, 255, 0.72);
-      box-shadow: 0 10px 30px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+      padding: 18px;
+      border-radius: 22px;
+      /* iCloud 网页版风格：干净的纯白卡片 + 极轻投影，不做重玻璃 */
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.055);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.035),
+        0 6px 20px rgba(0, 0, 0, 0.055);
       text-decoration: none;
       color: inherit;
       overflow: hidden;
-      transition: transform 340ms var(--spring-release, cubic-bezier(.2,.9,.25,1.04)),
-                  box-shadow 340ms var(--spring-default, cubic-bezier(.22,.03,.06,1)),
-                  border-color 220ms var(--spring-default);
+      transition: transform 260ms var(--spring-default, cubic-bezier(.22,.03,.06,1)),
+                  box-shadow 260ms var(--spring-default, cubic-bezier(.22,.03,.06,1)),
+                  border-color 200ms ease;
     }
     html[data-theme="dark"] .widget {
-      background: rgba(36, 36, 38, 0.88);
-      border-color: rgba(255, 255, 255, 0.06);
-      border-top-color: rgba(255, 255, 255, 0.09);
+      background: #1c1c1e;
+      border-color: rgba(255, 255, 255, 0.07);
       box-shadow:
-        0 10px 30px rgba(0, 0, 0, .42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-    /* 小屏设备 GPU 更吃紧，24px 模糊叠七八张卡容易掉帧，降到 14px */
-    @media (max-width: 700px) {
-      .widget { backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); }
-    }
-    .widget::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      opacity: 0;
-      transition: opacity .28s ease;
-      background: radial-gradient(120% 90% at 0% 0%, var(--w-tint, transparent), transparent 62%);
-      pointer-events: none;
+        0 1px 2px rgba(0, 0, 0, .35),
+        0 8px 24px rgba(0, 0, 0, .38);
     }
     .widget:hover {
-      transform: translateY(-3px) scale(1.012);
-      box-shadow: 0 16px 38px rgba(0,0,0,.12);
-      border-color: var(--color-border-strong, var(--color-border));
+      transform: translateY(-2px);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.045),
+        0 12px 30px rgba(0, 0, 0, 0.09);
+      border-color: rgba(0, 0, 0, 0.09);
     }
-    .widget:hover::after { opacity: 1; }
-    .widget:active { transform: translateY(0) scale(.985); transition: transform 120ms var(--ease-out-strong); }
+    html[data-theme="dark"] .widget:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, .42),
+        0 14px 32px rgba(0, 0, 0, .48);
+    }
+    .widget:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    .widget:active { transform: translateY(0) scale(.99); transition: transform 110ms ease; }
 
     .widget--chat { grid-column: span 2; grid-row: span 2; justify-content: flex-start; }
-    /* 大卡留白多，内容垂直居中比贴顶舒服；右下角补一团同色光，避免空荡 */
-    .widget--chat::before {
-      content: '';
-      position: absolute;
-      right: -46px; bottom: -70px;
-      width: 210px; height: 210px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(10, 132, 255, .16), transparent 68%);
-      pointer-events: none;
-    }
-    html[data-theme="dark"] .widget--chat::before {
-      background: radial-gradient(circle, rgba(10, 132, 255, .20), transparent 68%);
-    }
     .widget--chat .w-body {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      margin-top: 10px;
+      justify-content: flex-start;
+      margin-top: 16px;
       position: relative;
       z-index: 1;
     }
+    .widget--chat .w-big { margin-top: 8px; }
+    .widget--chat .w-big span { font-size: 56px; }
+    .widget--chat .w-big small { font-size: 15px; }
+    .widget--chat .w-preview { margin-top: 14px; font-size: 14px; }
     .widget--chat .w-foot { margin-top: auto; position: relative; z-index: 1; }
+    .w-chat-list { margin-top: 14px; gap: 8px; }
+    .w-chat-list .w-list-item { font-size: 13px; }
 
     .w-top { display: flex; align-items: flex-start; justify-content: space-between; }
     .w-icon {
-      width: 42px; height: 42px;
-      border-radius: 12px;
+      width: 44px; height: 44px;
+      border-radius: 11px;
       display: grid; place-items: center;
-      color: #fff; font-size: 18px;
-      box-shadow: 0 6px 16px rgba(0,0,0,.14);
+      color: #fff; font-size: 19px;
+      /* 顶部内高光 + 轻微落影，接近 iOS 应用图标的质感 */
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 1px 2px rgba(0, 0, 0, 0.10),
+        0 4px 10px rgba(0, 0, 0, 0.10);
       flex-shrink: 0;
-      transition: transform 320ms var(--spring-release, cubic-bezier(.2,.9,.25,1.04)),
-                  box-shadow 320ms var(--spring-default, cubic-bezier(.22,.03,.06,1));
+      transition: transform 240ms var(--spring-default, cubic-bezier(.22,.03,.06,1));
     }
-    /* 图标在整卡 hover 时轻轻离地，比整卡缩放更有"物件感" */
-    .widget:hover .w-icon {
-      transform: translateY(-2px) scale(1.05);
-      box-shadow: 0 10px 24px rgba(0,0,0,.18);
-    }
-    .w-icon--chat    { background: linear-gradient(135deg, #0a84ff, #5ac8fa); }
-    .w-icon--notif   { background: linear-gradient(135deg, #ff453a, #ff9f0a); }
-    .w-icon--game    { background: linear-gradient(135deg, #bf5af2, #5e5ce6); }
-    .w-icon--cloud   { background: linear-gradient(135deg, #64d2ff, #0a84ff); }
-    .w-icon--discuss { background: linear-gradient(135deg, #30d158, #64d2ff); }
-    .w-icon--profile { background: linear-gradient(135deg, #ff375f, #bf5af2); }
-    .w-icon--settings{ background: linear-gradient(135deg, #8e8e93, #636366); }
-    .w-icon--docs    { background: linear-gradient(135deg, #5e5ce6, #0a84ff); }
-    .w-icon--news    { background: linear-gradient(135deg, #ff9f0a, #ff375f); }
+    .widget:hover .w-icon { transform: scale(1.04); }
+    .w-icon--chat    { background: linear-gradient(180deg, #5ab4ff 0%, #0a7cff 100%); }
+    .w-icon--notif   { background: linear-gradient(180deg, #ff8f45 0%, #ff453a 100%); }
+    .w-icon--game    { background: linear-gradient(180deg, #c77dff 0%, #8e5ce6 100%); }
+    .w-icon--cloud   { background: linear-gradient(180deg, #6fd3ff 0%, #0a84ff 100%); }
+    .w-icon--discuss { background: linear-gradient(180deg, #5fd87a 0%, #21b455 100%); }
+    .w-icon--profile { background: linear-gradient(180deg, #ff6d8e 0%, #ff375f 100%); }
+    .w-icon--settings{ background: linear-gradient(180deg, #a1a1a6 0%, #636366 100%); }
+    .w-icon--docs    { background: linear-gradient(180deg, #807dff 0%, #5a57e0 100%); }
+    .w-icon--news    { background: linear-gradient(180deg, #ffb24a 0%, #ff6b3d 100%); }
 
-    .widget--chat .w-icon { width: 48px; height: 48px; font-size: 21px; border-radius: 14px; }
+    .widget--chat .w-icon { width: 54px; height: 54px; font-size: 23px; border-radius: 13px; }
 
     .w-title {
       font-size: 14px; font-weight: 600;
       color: var(--color-text-primary);
-      letter-spacing: -.01em;
+      letter-spacing: -.012em;
+      line-height: 1.3;
     }
     .w-body { margin-top: 10px; }
     .w-big {
       display: flex; align-items: baseline; gap: 6px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .w-big span {
-      font-size: 46px; line-height: 1;
-      font-weight: 700; letter-spacing: -.03em;
+      font-size: 44px; line-height: 1.02;
+      font-weight: 700; letter-spacing: -.035em;
       color: var(--color-text-primary);
       font-variant-numeric: tabular-nums;
     }
     .w-big small, .w-num small {
-      font-size: 12px; color: var(--color-text-tertiary);
+      font-size: 13px; color: var(--color-text-secondary);
+      letter-spacing: -.005em;
     }
     .w-num { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
     .w-num span {
-      font-size: 26px; font-weight: 700;
-      letter-spacing: -.02em;
+      font-size: 27px; line-height: 1.1; font-weight: 700;
+      letter-spacing: -.025em;
       color: var(--color-text-primary);
       font-variant-numeric: tabular-nums;
     }
@@ -509,37 +497,37 @@
     }
     .w-preview {
       margin-top: 10px;
-      font-size: 12px;
-      color: var(--color-text-tertiary);
+      font-size: 13px;
+      color: var(--color-text-secondary);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       max-width: 100%;
     }
-    /* 资讯卡：一条头条，不再堆数字 */
+    /* 资讯卡：一条头条，正文限 2 行（空间留给标题与时间） */
     .w-news-head {
       margin-top: 4px;
-      font-size: 13.5px; line-height: 1.48; font-weight: 500;
+      font-size: 13px; line-height: 1.45; font-weight: 500;
       color: var(--color-text-primary);
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
       overflow: hidden; text-overflow: ellipsis;
       letter-spacing: -0.005em;
     }
     .w-news-meta {
-      margin-top: auto; padding-top: 8px;
+      margin-top: 6px;
       font-size: 11px; color: var(--color-text-tertiary);
     }
     .w-foot {
       display: flex; align-items: center; gap: 6px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--color-text-tertiary);
       margin-top: 10px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      letter-spacing: -.005em;
     }
     .w-foot i {
-      font-size: 9px; opacity: .55; margin-left: auto;
-      transition: transform 280ms var(--spring-release, cubic-bezier(.2,.9,.25,1.04)),
-                  opacity 200ms var(--spring-default);
+      font-size: 9px; opacity: .5; margin-left: auto;
+      transition: transform 200ms ease, opacity 160ms ease;
     }
-    .widget:hover .w-foot i { transform: translateX(3px); opacity: .85; }
+    .widget:hover .w-foot i { transform: translateX(2px); opacity: .8; }
 
     .w-badge {
       min-width: 22px; height: 22px; padding: 0 7px;
@@ -554,42 +542,33 @@
       box-shadow: 0 0 0 4px rgba(255,69,58,.15);
     }
 
-    /* 时钟组件 */
+    /* 时钟组件（和普通卡同一白底，只靠大字号区分） */
     .widget--clock {
       align-items: center;
       justify-content: center;
       gap: 4px;
-      background: linear-gradient(150deg, rgba(10,132,255,.14), rgba(191,90,242,.12));
-      border-color: transparent;
     }
     .clock-time {
-      font-size: 34px; font-weight: 700;
-      letter-spacing: -.03em;
+      font-size: 38px; font-weight: 700;
+      letter-spacing: -.035em; line-height: 1.05;
       color: var(--color-text-primary);
       font-variant-numeric: tabular-nums;
     }
     .clock-hint {
-      font-size: 11px; color: var(--color-text-tertiary);
+      font-size: 12px; color: var(--color-text-tertiary);
       letter-spacing: .08em;
     }
 
-    /* 每类组件的轻微色染 */
-    .widget--chat    { --w-tint: rgba(10,132,255,.10); }
-    .widget--notif   { --w-tint: rgba(255,69,58,.09); }
-    .widget--game    { --w-tint: rgba(191,90,242,.09); }
-    .widget--cloud   { --w-tint: rgba(100,210,255,.10); }
-    .widget--discuss { --w-tint: rgba(48,209,88,.09); }
-    .widget--profile { --w-tint: rgba(255,55,95,.09); }
-    .widget--settings{ --w-tint: rgba(142,142,147,.10); }
-    .widget--docs    { --w-tint: rgba(94,92,230,.09); }
-
     @media (max-width: 900px) {
-      .widget-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 158px; }
+      .widget-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 172px; gap: 16px; }
       .widget--chat { grid-column: span 2; grid-row: span 1; }
       .widget--chat .w-body { justify-content: center; margin-top: 6px; }
       .widget--chat .w-preview,
+      .widget--chat .w-chat-list,
       .widget--chat .w-foot { display: none; }
+      .widget--chat .w-big { margin-top: 2px; }
       .widget--chat .w-big span { font-size: 36px; }
+      .widget--chat .w-big small { font-size: 13px; }
     }
     @media (max-width: 560px) {
       .home-shell { padding-top: 92px; }
@@ -607,44 +586,27 @@
       .home-login { padding: 9px 14px; font-size: 13px; }
       .sync-hint { display: none !important; }
       .home-sub { display: none; }
-      .widget-grid { gap: 12px; grid-auto-rows: 150px; }
-      .widget { padding: 14px; border-radius: 20px; }
+      .widget-grid { gap: 12px; grid-auto-rows: 164px; }
+      .widget { padding: 15px; border-radius: 19px; }
       .w-body { margin-top: 4px; }
-      .w-icon { width: 36px; height: 36px; font-size: 15px; border-radius: 10px; }
-      .widget--chat .w-icon { width: 40px; height: 40px; font-size: 17px; }
+      .w-icon { width: 38px; height: 38px; font-size: 16px; border-radius: 10px; }
+      .widget--chat .w-icon { width: 44px; height: 44px; font-size: 19px; border-radius: 11px; }
       .widget--chat .w-body { margin-top: 4px; }
-      .w-big span { font-size: 34px; }
-      .w-num span { font-size: 20px; }
-      .w-foot { margin-top: 4px; font-size: 10px; }
+      .w-big span { font-size: 36px; }
+      .w-num span { font-size: 22px; }
+      .w-foot { margin-top: 4px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .widget, .widget::after { transition: none; }
+      .widget, .w-icon { transition: none; }
       .widget:hover { transform: none; }
+      .widget:hover .w-icon { transform: none; }
     }
   </style>
 
   <style>
 /* ==================== 首页 · 小组件系统（2026-10 增强） ==================== */
 
-/* 毛玻璃增强：更通透的底 + 更强的模糊与饱和 */
-.widget {
-  background: rgba(255, 255, 255, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  backdrop-filter: blur(26px) saturate(185%);
-  box-shadow:
-    0 10px 34px rgba(0, 0, 0, 0.08),
-    0 1px 3px rgba(0, 0, 0, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.68);
-}
-html[data-theme="dark"] .widget {
-  background: rgba(30, 30, 34, 0.42);
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow:
-    0 10px 34px rgba(0, 0, 0, 0.45),
-    0 1px 3px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
+/* 卡片样式统一在第一段定义（iCloud 白卡），这里不再覆盖 */
 
 /* 尺寸 */
 .widget--lg { grid-column: span 2; grid-row: span 2; justify-content: flex-start; }
@@ -655,22 +617,27 @@ html[data-theme="dark"] .widget {
 .home-edit {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 9px 16px; border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.5);
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: #ffffff;
   color: var(--color-text-secondary);
   font-size: 13px; font-weight: 500;
   cursor: pointer; font-family: inherit;
-  transition: background .18s ease, color .18s ease, border-color .18s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.home-edit:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+.home-edit:hover { background: #f5f5f7; color: var(--color-text-primary); }
 .home-edit.active {
   background: var(--color-accent-fill);
   border-color: transparent;
   color: var(--color-text-on-accent);
+  box-shadow: none;
 }
-html[data-theme="dark"] .home-edit { background: rgba(255, 255, 255, 0.08); }
-html[data-theme="dark"] .home-edit:hover { background: rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"] .home-edit {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+html[data-theme="dark"] .home-edit:hover { background: #2c2c2e; }
 
 /* ==================== 编辑态：iOS 抖动 ==================== */
 
@@ -836,17 +803,15 @@ body.dragging-widget {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px dashed rgba(60, 60, 67, 0.28);
-  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px dashed rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.55);
   box-shadow: none;
   color: var(--color-text-tertiary);
-  font-size: 30px;
+  font-size: 28px;
   cursor: pointer;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .widget--add:hover {
-  background: rgba(255, 255, 255, 0.34);
+  background: #ffffff;
   color: var(--color-accent-strong);
   border-color: var(--color-accent);
 }
@@ -888,24 +853,25 @@ html[data-theme="dark"] .widget--add:hover { background: rgba(255, 255, 255, 0.1
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .w-game {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
   text-decoration: none; color: var(--color-text-secondary);
-  font-size: 10px; text-align: center;
+  font-size: 11px; text-align: center;
+  border-radius: 12px; padding: 4px 2px;
+  transition: background .16s ease, color .16s ease;
 }
+.w-game:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
 .w-game i {
-  width: 32px; height: 32px; border-radius: 10px;
+  width: 34px; height: 34px; border-radius: 10px;
   display: grid; place-items: center;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: #f2f2f7;
   color: var(--color-accent-strong);
-  font-size: 14px;
+  font-size: 15px;
 }
 html[data-theme="dark"] .w-game i {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.08);
 }
 
 /* 公告组件的正文 */
@@ -936,12 +902,10 @@ html[data-theme="dark"] .w-game i {
   max-height: 78vh;
   overflow-y: auto;
   padding: 22px;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
   animation: catalogPop .26s cubic-bezier(.2, .9, .3, 1) both;
 }
 @keyframes catalogPop {
@@ -949,8 +913,8 @@ html[data-theme="dark"] .w-game i {
   to { opacity: 1; transform: none; }
 }
 html[data-theme="dark"] .catalog-sheet {
-  background: rgba(32, 32, 36, 0.88);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.09);
 }
 .catalog-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -1112,8 +1076,8 @@ html[data-theme="dark"] .catalog-sheet {
       <div class="home-actions">
         <span class="sync-hint" id="syncHint" role="status" aria-live="polite"></span>
         <a class="home-login" id="homeLogin" href="/login/" hidden>登录</a>
-        <button type="button" class="home-edit" id="editWidgetsBtn" aria-pressed="false">
-          <i class="fas fa-sliders"></i> 编辑
+        <button type="button" class="home-edit" id="editWidgetsBtn" aria-pressed="false" aria-label="编辑小组件">
+          <i class="fas fa-sliders"></i><span>编辑</span>
         </button>
       </div>
     </section>
@@ -1678,9 +1642,15 @@ html[data-theme="dark"] .catalog-sheet {
     var s = STATE.stats, d = STATE.data;
 
     if (id === 'chat') {
+      var convs = (d.convs || []).slice(0, 4);
+      var list = convs.length ? '<div class="w-list w-chat-list">' + convs.map(function(c) {
+        return '<div class="w-list-item"><span class="dot"></span>' +
+          '<span class="txt">' + esc(c.nick || '用户') + '</span>' +
+          (c.unread > 0 ? '<span class="meta">' + c.unread + ' 条</span>' : '') + '</div>';
+      }).join('') + '</div>' : '';
       return '<div class="w-title">站内信</div>' +
         '<div class="w-big"><span>' + statText(s.chatUnread) + '</span><small>条未读</small></div>' +
-        '<div class="w-preview">' + esc(s.chatPreview || '与好友保持联系') + '</div>';
+        (list || ('<div class="w-preview">' + esc(s.chatPreview || '与好友保持联系') + '</div>'));
     }
     if (id === 'notif') {
       return '<div class="w-title">通知</div>' +
@@ -1704,8 +1674,7 @@ html[data-theme="dark"] .catalog-sheet {
         return '<div class="w-title">IT 之家</div><div class="w-empty">暂无头条</div>';
       }
       return '<div class="w-title">IT 之家</div>' +
-        '<div class="w-news-head">' + esc(nit.title) + '</div>' +
-        '<div class="w-news-meta">' + (nit.published_at ? newsAgo(nit.published_at) : '') + '</div>';
+        '<div class="w-news-head">' + esc(nit.title) + '</div>';
     }
     if (id === 'profile') {
       return '<div class="w-title">个人主页</div><div class="w-num"><span>查看</span><small>我的动态</small></div>';
@@ -1758,7 +1727,7 @@ html[data-theme="dark"] .catalog-sheet {
       case 'game':     return '恐龙快跑 · 2048 · 贪吃蛇 <i class="fas fa-arrow-right"></i>';
       case 'cloud':    return '上传 · 分享 · 私有空间 <i class="fas fa-arrow-right"></i>';
       case 'discuss':  return '看看大家在聊什么 <i class="fas fa-arrow-right"></i>';
-      case 'news':     return 'IT 之家 · 定时同步 <i class="fas fa-arrow-right"></i>';
+      case 'news':     return (STATE.data.news && STATE.data.news.published_at ? newsAgo(STATE.data.news.published_at) + ' · IT 之家' : 'IT 之家 · 定时同步') + ' <i class="fas fa-arrow-right"></i>';
       case 'profile':  return '查看主页 <i class="fas fa-arrow-right"></i>';
       case 'settings': return '账号 · 隐私 · 外观 <i class="fas fa-arrow-right"></i>';
       case 'docs':     return '使用指南与常见问题 <i class="fas fa-arrow-right"></i>';
@@ -1823,6 +1792,8 @@ html[data-theme="dark"] .catalog-sheet {
     if (btn) {
       btn.classList.toggle('active', STATE.editing);
       btn.setAttribute('aria-pressed', STATE.editing ? 'true' : 'false');
+      // 移动端会隐藏按钮文字，给读屏留一个稳定的名字
+      btn.setAttribute('aria-label', STATE.editing ? '完成编辑小组件' : '编辑小组件');
       btn.innerHTML = STATE.editing
         ? '<i class="fas fa-check"></i><span>完成</span>'
         : '<i class="fas fa-sliders"></i><span>编辑</span>';
